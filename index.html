@@ -1,0 +1,2662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRISPR & Antimicrobial Resistance — A Science Education Resource</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Source+Serif+4:ital,opsz,wght@0,8..60,300;0,8..60,400;0,8..60,600;1,8..60,300;1,8..60,400&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== RESET & BASE ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  /* NEW DEEP OCEAN SCIENCE PALETTE */
+  --bg-primary: #07090f;
+  --bg-secondary: #0d1120;
+  --bg-card: #111827;
+  --bg-card-hover: #16202f;
+  --bg-elevated: #1a2540;
+
+  --text-primary: #e8edf5;
+  --text-secondary: #9aafc7;
+  --text-muted: #5a7191;
+  --text-faint: #2e4460;
+
+  --accent-teal: #00d4aa;
+  --accent-teal-dim: #00a884;
+  --accent-teal-pale: rgba(0, 212, 170, 0.08);
+  --accent-teal-glow: rgba(0, 212, 170, 0.15);
+
+  --accent-cyan: #00b4d8;
+  --accent-cyan-pale: rgba(0, 180, 216, 0.08);
+
+  --accent-gold: #f0a500;
+  --accent-gold-pale: rgba(240, 165, 0, 0.1);
+
+  --accent-rose: #e05c7a;
+  --accent-rose-pale: rgba(224, 92, 122, 0.1);
+
+  --accent-violet: #8b5cf6;
+  --accent-violet-pale: rgba(139, 92, 246, 0.1);
+
+  --border: rgba(0, 180, 216, 0.12);
+  --border-bright: rgba(0, 212, 170, 0.25);
+  --border-hover: rgba(0, 212, 170, 0.4);
+
+  --serif: 'Playfair Display', Georgia, serif;
+  --body: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+
+  --transition: 0.22s ease;
+  --radius: 4px;
+  --max: 1160px;
+
+  --glow-teal: 0 0 20px rgba(0, 212, 170, 0.2);
+  --glow-gold: 0 0 20px rgba(240, 165, 0, 0.2);
+}
+
+body {
+  font-family: var(--body);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* ===== DNA BACKGROUND CANVAS ===== */
+#dna-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 1s ease;
+}
+#dna-canvas.visible { opacity: 1; }
+
+/* ===== LANDING / COVER ===== */
+#cover {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: var(--bg-primary);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: opacity 0.9s ease, transform 0.9s ease;
+}
+#cover.dismissed {
+  opacity: 0;
+  transform: translateY(-24px);
+  pointer-events: none;
+}
+
+.cover-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  flex: 1;
+  overflow: hidden;
+  position: relative;
+}
+
+.cover-photo {
+  position: absolute;
+  top: -5rem;
+  left: 0;
+  width: 100%;
+  opacity: 0;
+  transition: opacity 1.2s ease-in-out;
+}
+.cover-photo.active { opacity: 1; z-index: 2; }
+.cover-photo img {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(60%) brightness(0.3) contrast(1.2) sepia(20%);
+}
+
+/* Teal overlay on cover image */
+.cover-grid::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,212,170,0.05) 0%, rgba(0,10,30,0.7) 100%);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.cover-content {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2.5rem;
+  text-align: center;
+  z-index: 10;
+  pointer-events: none;
+}
+.cover-rule {
+  width: 60px;
+  height: 1px;
+  background: var(--accent-teal);
+  margin: 0 auto 1.4rem;
+  box-shadow: 0 0 8px var(--accent-teal);
+}
+.cover-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 1.6rem;
+  opacity: 0.7;
+}
+.cover-title {
+  font-family: var(--serif);
+  font-size: clamp(1.8rem, 5vw, 3.8rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--text-primary);
+  letter-spacing: -0.01em;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 40px rgba(0,212,170,0.15);
+}
+.cover-title em {
+  font-style: italic;
+  color: var(--accent-teal);
+}
+.cover-subtitle {
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  color: var(--text-secondary);
+  max-width: 440px;
+  margin: 1.2rem auto 2.4rem;
+  line-height: 1.8;
+}
+
+.cover-actions {
+  display: flex;
+  gap: 0.9rem;
+  justify-content: center;
+  flex-wrap: wrap;
+  pointer-events: all;
+}
+.btn-enter {
+  padding: 11px 32px;
+  background: var(--accent-teal);
+  color: var(--bg-primary);
+  border: none;
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  border-radius: var(--radius);
+  font-weight: 500;
+  box-shadow: 0 0 20px rgba(0,212,170,0.35);
+}
+.btn-enter:hover { background: #00ffcc; transform: translateY(-1px); box-shadow: 0 0 30px rgba(0,212,170,0.5); }
+.btn-link {
+  padding: 11px 24px;
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-bright);
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: var(--transition);
+  border-radius: var(--radius);
+  text-decoration: none;
+  display: inline-block;
+}
+.btn-link:hover { color: var(--accent-teal); border-color: var(--accent-teal); }
+
+.cover-footer {
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.5);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  position: relative;
+  z-index: 10;
+}
+.cover-footer-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 1.5rem;
+  border-right: 1px solid var(--border);
+}
+.cover-footer-item:last-child { border-right: none; }
+.cover-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  filter: grayscale(40%) brightness(0.8);
+  flex-shrink: 0;
+  border: 1px solid var(--border-bright);
+}
+.cover-footer-name {
+  font-family: var(--body);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+}
+.cover-footer-role {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.07em;
+  color: var(--accent-teal);
+  margin-top: 2px;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+/* ===== APP ===== */
+#app { display: none; min-height: 100vh; position: relative; z-index: 1; }
+#app.open { display: block; }
+
+/* ===== HEADER / NAV ===== */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: rgba(7, 9, 15, 0.92);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+.header-top {
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.site-title {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  cursor: pointer;
+  white-space: nowrap;
+  letter-spacing: -0.01em;
+  flex-shrink: 0;
+}
+.site-title span {
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent-teal);
+}
+
+nav.desktop-nav {
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+  flex: 1;
+}
+nav.desktop-nav::-webkit-scrollbar { display: none; }
+
+.nav-btn {
+  padding: 0 14px;
+  height: 52px;
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  margin-bottom: -1px;
+}
+.nav-btn:hover { color: var(--accent-teal); }
+.nav-btn.active {
+  color: var(--accent-teal);
+  border-bottom-color: var(--accent-teal);
+  text-shadow: 0 0 8px rgba(0,212,170,0.4);
+}
+
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.search-wrap { position: relative; }
+#search-input {
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 6px 10px 6px 28px;
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text-primary);
+  width: 140px;
+  transition: var(--transition);
+}
+#search-input::placeholder { color: var(--text-faint); }
+#search-input:focus { outline: none; border-color: var(--accent-teal); width: 190px; box-shadow: 0 0 12px rgba(0,212,170,0.15); }
+.search-icon {
+  position: absolute;
+  left: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 0.7rem;
+  pointer-events: none;
+}
+#search-results {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  background: var(--bg-card);
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6), 0 0 20px rgba(0,212,170,0.1);
+  display: none;
+  min-width: 260px;
+  max-width: 90vw;
+  z-index: 600;
+}
+#search-results.open { display: block; }
+.search-item {
+  padding: 10px 14px;
+  cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.search-item:hover { background: var(--accent-teal-pale); }
+.search-item:last-child { border-bottom: none; }
+.si-title { font-size: 0.8rem; font-weight: 600; color: var(--text-primary); }
+.si-type { font-family: var(--mono); font-size: 0.57rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-teal); margin-top: 1px; opacity: 0.7; }
+
+/* ===== HAMBURGER ===== */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 8px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  position: relative;
+}
+.hamburger span {
+  width: 18px;
+  height: 1.5px;
+  background: var(--text-muted);
+  display: block;
+  transition: all 0.3s ease;
+  transform-origin: center;
+}
+.hamburger.is-open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); background: var(--accent-teal); }
+.hamburger.is-open span:nth-child(2) { opacity: 0; transform: scaleX(0); }
+.hamburger.is-open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); background: var(--accent-teal); }
+
+/* ===== MOBILE MENU ===== */
+.mobile-menu {
+  display: none;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.mobile-menu.open { display: flex; max-height: 500px; }
+.mobile-menu .mob-nav-btn {
+  width: 100%;
+  background: none;
+  border: none;
+  border-bottom: 1px solid var(--border);
+  padding: 14px 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition), color var(--transition);
+}
+.mobile-menu .mob-nav-btn:last-child { border-bottom: none; }
+.mobile-menu .mob-nav-btn:hover,
+.mobile-menu .mob-nav-btn.active {
+  background: var(--accent-teal-pale);
+  color: var(--accent-teal);
+}
+.mobile-menu .mob-nav-btn.active {
+  border-left: 3px solid var(--accent-teal);
+  padding-left: calc(1.25rem - 3px);
+}
+
+/* ===== PAGES ===== */
+main { padding-top: 0; }
+.page { display: none; max-width: var(--max); margin: 0 auto; padding: 2.5rem 1.25rem; animation: fadeIn 0.4s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== TYPOGRAPHY ===== */
+.section-label {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.5rem;
+  opacity: 0.7;
+}
+.section-rule {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 2.5rem 0;
+}
+h1.page-heading {
+  font-family: var(--serif);
+  font-size: clamp(1.7rem, 4vw, 3.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  margin-bottom: 0.9rem;
+}
+h2.section-heading {
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 1rem;
+}
+.lead {
+  font-size: clamp(0.9rem, 2.5vw, 1.05rem);
+  font-weight: 300;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  max-width: 580px;
+}
+
+/* ===== HOME PAGE ===== */
+.home-masthead {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 2rem;
+  margin-bottom: 2.5rem;
+  position: relative;
+}
+.home-masthead::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 80px;
+  height: 2px;
+  background: var(--accent-teal);
+  box-shadow: 0 0 8px var(--accent-teal);
+}
+.home-masthead-inner {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 1.5rem;
+  align-items: end;
+  margin-bottom: 1rem;
+}
+.masthead-meta {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.9rem;
+  opacity: 0.7;
+}
+.home-date {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text-muted);
+  text-align: right;
+  white-space: nowrap;
+}
+
+.home-featured {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+  background: var(--bg-card);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.featured-left {
+  padding: 1.75rem;
+  border-right: 1px solid var(--border);
+}
+.featured-right { padding: 1.75rem; }
+.feat-label {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-rose);
+  margin-bottom: 0.7rem;
+}
+.feat-label.teal { color: var(--accent-teal); }
+.feat-title {
+  font-family: var(--serif);
+  font-size: clamp(1rem, 2.5vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: var(--text-primary);
+  margin-bottom: 0.75rem;
+}
+.feat-body {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  line-height: 1.75;
+  margin-bottom: 1.1rem;
+}
+.inline-link {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0,212,170,0.3);
+  padding-bottom: 1px;
+  cursor: pointer;
+  background: none;
+  border-left: none;
+  border-top: none;
+  border-right: none;
+  transition: color var(--transition), border-color var(--transition);
+}
+.inline-link:hover { color: #00ffcc; border-color: rgba(0,255,204,0.5); }
+
+.home-modules {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.module-item {
+  padding: 1.5rem;
+  border-right: 1px solid var(--border);
+  cursor: pointer;
+  transition: background var(--transition);
+  position: relative;
+  background: var(--bg-card);
+}
+.module-item:nth-child(3) { border-right: none; }
+.module-item:nth-child(4),
+.module-item:nth-child(5) { border-top: 1px solid var(--border); }
+.module-item:nth-child(6) { border-top: 1px solid var(--border); border-right: none; }
+.module-item:hover { background: var(--bg-card-hover); }
+.module-item:hover .module-number { color: var(--accent-teal); }
+.module-number {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+  transition: color var(--transition);
+}
+.module-name {
+  font-family: var(--serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+.module-desc {
+  font-size: 0.77rem;
+  color: var(--text-muted);
+  line-height: 1.65;
+}
+.module-arrow {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  color: var(--text-faint);
+  font-size: 0.75rem;
+  transition: transform var(--transition), color var(--transition);
+}
+.module-item:hover .module-arrow { transform: translateX(3px); color: var(--accent-teal); }
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-teal);
+  margin-bottom: 2.5rem;
+  background: var(--bg-card);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+  box-shadow: 0 0 30px rgba(0,212,170,0.05);
+}
+.stat-item {
+  padding: 1.4rem 1.25rem;
+  border-right: 1px solid var(--border);
+}
+.stat-item:last-child { border-right: none; }
+.stat-val {
+  font-family: var(--serif);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 600;
+  color: var(--accent-teal);
+  line-height: 1;
+  margin-bottom: 0.3rem;
+  letter-spacing: -0.02em;
+  text-shadow: 0 0 12px rgba(0,212,170,0.3);
+}
+.stat-label {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scientists-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  border: 1px solid var(--border);
+  margin-bottom: 2.5rem;
+  background: var(--bg-card);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.scientist-card {
+  padding: 1.75rem;
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  border-right: 1px solid var(--border);
+  transition: background var(--transition);
+}
+.scientist-card:hover { background: var(--bg-card-hover); }
+.scientist-card:last-child { border-right: none; }
+.scientist-img {
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  object-position: top;
+  filter: grayscale(30%) brightness(0.85) contrast(1.1);
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 2px solid var(--border-bright);
+}
+.scientist-prize {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  margin-bottom: 0.35rem;
+}
+.scientist-name {
+  font-family: var(--serif);
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+  color: var(--text-primary);
+}
+.scientist-bio {
+  font-size: 0.78rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ===== AMR PAGE ===== */
+.mechanism-list { margin-bottom: 2rem; }
+.mechanism-item {
+  border-top: 1px solid var(--border);
+  overflow: hidden;
+}
+.mechanism-item:last-child { border-bottom: 1px solid var(--border); }
+.mechanism-trigger {
+  width: 100%;
+  background: none;
+  border: none;
+  padding: 1.2rem 0;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition);
+}
+.mechanism-trigger:hover { background: var(--accent-teal-pale); padding-left: 0.75rem; padding-right: 0.75rem; margin: 0 -0.75rem; width: calc(100% + 1.5rem); }
+.mech-num {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+  width: 1.8rem;
+}
+.mech-name {
+  font-family: var(--serif);
+  font-size: clamp(0.95rem, 2.5vw, 1.15rem);
+  font-weight: 600;
+  color: var(--text-primary);
+  flex: 1;
+  min-width: 0;
+}
+.mech-sub {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  font-style: italic;
+  display: none;
+}
+.mech-tag {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  padding: 3px 8px;
+  border: 1px solid;
+  border-radius: 2px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.mech-tag.red { color: var(--accent-rose); border-color: var(--accent-rose); background: var(--accent-rose-pale); }
+.mech-tag.teal { color: var(--accent-teal); border-color: var(--accent-teal); background: var(--accent-teal-pale); }
+.mech-tag.amber { color: var(--accent-gold); border-color: var(--accent-gold); background: var(--accent-gold-pale); }
+.mech-tag.slate { color: var(--accent-cyan); border-color: var(--accent-cyan); background: var(--accent-cyan-pale); }
+.mech-chevron {
+  color: var(--text-faint);
+  font-size: 0.7rem;
+  flex-shrink: 0;
+  transition: transform var(--transition);
+}
+.mechanism-item.open .mech-chevron { transform: rotate(180deg); color: var(--accent-teal); }
+.mechanism-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.45s cubic-bezier(0.4,0,0.2,1);
+}
+.mechanism-item.open .mechanism-body { max-height: 1000px; }
+.mechanism-inner { padding: 0 0 1.75rem 2.8rem; }
+.mechanism-text {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.8;
+  margin-bottom: 1rem;
+  max-width: 680px;
+}
+.pullout {
+  border-left: 3px solid var(--accent-teal);
+  padding: 0.9rem 1.25rem;
+  background: var(--accent-teal-pale);
+  margin-bottom: 1rem;
+  max-width: 640px;
+  border-radius: 0 4px 4px 0;
+}
+.pullout-label {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.4rem;
+  opacity: 0.7;
+}
+.pullout-text {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+.mechanism-link {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0,180,216,0.3);
+  transition: color var(--transition), border-color var(--transition);
+}
+.mechanism-link:hover { color: var(--accent-teal); border-color: var(--accent-teal); }
+
+.amr-context-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  border: 1px solid var(--border);
+  border-top: 2px solid var(--accent-teal);
+  background: var(--bg-card);
+  border-radius: 0 0 6px 6px;
+  overflow: hidden;
+}
+.context-item {
+  padding: 1.5rem;
+  border-right: 1px solid var(--border);
+}
+.context-item:last-child { border-right: none; }
+.context-item-label {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.6rem;
+  opacity: 0.7;
+}
+.context-item-title {
+  font-family: var(--serif);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.5rem;
+}
+.context-item-text {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+/* ===== TIMELINE ===== */
+.timeline-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border: 1px solid var(--border); background: var(--bg-card); border-radius: 6px; overflow: hidden; }
+.timeline-col { padding: 1.5rem; }
+.timeline-col:first-child { border-right: 1px solid var(--border); }
+.timeline-col-label {
+  font-family: var(--mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text-muted);
+}
+.tl-dot-label {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.timeline-entry {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0;
+  margin-bottom: 0;
+  position: relative;
+}
+.tl-year-col {
+  padding: 0.9rem 0.75rem 0.9rem 0;
+  border-right: 1px solid var(--border);
+  text-align: right;
+}
+.tl-year {
+  font-family: var(--mono);
+  font-size: 0.62rem;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+.tl-year.red { color: var(--accent-rose); }
+.tl-year.teal { color: var(--accent-teal); text-shadow: 0 0 6px rgba(0,212,170,0.3); }
+.tl-content {
+  padding: 0.9rem 0 0.9rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.timeline-entry:last-child .tl-content { border-bottom: none; }
+.tl-title {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+.tl-text {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* ===== PAPERS ===== */
+.filter-row {
+  display: flex;
+  gap: 0;
+  border: 1px solid var(--border);
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.filter-btn {
+  padding: 8px 16px;
+  background: var(--bg-card);
+  border: none;
+  border-right: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background var(--transition), color var(--transition);
+}
+.filter-btn:last-child { border-right: none; }
+.filter-btn.active, .filter-btn:hover {
+  background: var(--accent-teal);
+  color: var(--bg-primary);
+}
+
+.papers-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.papers-table { width: 100%; border-collapse: collapse; min-width: 600px; }
+.papers-table th {
+  font-family: var(--mono);
+  font-size: 0.57rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  background: var(--bg-card);
+  border-top: 2px solid var(--accent-teal);
+}
+.papers-table td {
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  background: var(--bg-secondary);
+}
+.papers-table tr:hover td { background: var(--bg-card-hover); }
+.paper-journal-tag {
+  font-family: var(--mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.3rem;
+  opacity: 0.7;
+}
+.paper-name {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: 0.3rem;
+}
+.paper-authors-list {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  font-style: italic;
+  margin-bottom: 0.5rem;
+}
+.paper-abstract {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+.paper-links { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.paper-ext-link {
+  font-family: var(--mono);
+  font-size: 0.57rem;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--accent-cyan);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(0,180,216,0.3);
+  padding-bottom: 1px;
+  transition: color var(--transition), border-color var(--transition);
+}
+.paper-ext-link:hover { color: var(--accent-teal); border-color: rgba(0,212,170,0.4); }
+.paper-cat {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text-muted);
+  white-space: nowrap;
+  background: var(--bg-elevated);
+}
+.bookmark-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: var(--text-faint);
+  font-size: 0.85rem;
+  transition: color var(--transition);
+  padding: 2px;
+}
+.bookmark-toggle:hover, .bookmark-toggle.active { color: var(--accent-gold); text-shadow: 0 0 8px rgba(240,165,0,0.4); }
+
+/* ===== VIDEOS ===== */
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.video-cell {
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  overflow: hidden;
+  transition: background var(--transition);
+  background: var(--bg-card);
+}
+.video-cell:hover { background: var(--bg-card-hover); }
+.video-thumb {
+  position: relative;
+  aspect-ratio: 16/9;
+  overflow: hidden;
+  background: var(--bg-elevated);
+  cursor: pointer;
+}
+.video-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(30%) brightness(0.8);
+  transition: filter var(--transition), transform 0.4s ease;
+}
+.video-cell:hover .video-thumb img { filter: grayscale(0%) brightness(1); transform: scale(1.03); }
+.play-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,10,20,0.45);
+  transition: background var(--transition);
+}
+.video-cell:hover .play-overlay { background: rgba(0,10,20,0.2); }
+.play-icon {
+  width: 44px;
+  height: 44px;
+  background: rgba(0,212,170,0.9);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: var(--bg-primary);
+  transition: transform var(--transition), box-shadow var(--transition);
+  padding-left: 3px;
+}
+.video-cell:hover .play-icon { transform: scale(1.1); box-shadow: 0 0 20px rgba(0,212,170,0.5); }
+.video-info { padding: 1rem; }
+.video-source {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 0.35rem;
+  opacity: 0.6;
+}
+.video-title {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  line-height: 1.3;
+  margin-bottom: 0.3rem;
+}
+.video-description {
+  font-size: 0.74rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+/* ===== QUIZ ===== */
+.quiz-layout { max-width: 680px; }
+.quiz-progress-bar {
+  height: 2px;
+  background: var(--border);
+  margin-bottom: 2rem;
+  position: relative;
+  border-radius: 2px;
+}
+.quiz-progress-fill {
+  height: 100%;
+  background: var(--accent-teal);
+  transition: width 0.4s ease;
+  box-shadow: 0 0 8px rgba(0,212,170,0.5);
+  border-radius: 2px;
+}
+.quiz-counter {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 0.9rem;
+}
+.quiz-score-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.score-display {
+  font-family: var(--serif);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.score-display span { color: var(--text-muted); }
+.btn-reset {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid var(--border);
+  padding: 6px 14px;
+  cursor: pointer;
+  color: var(--text-muted);
+  border-radius: var(--radius);
+  transition: var(--transition);
+}
+.btn-reset:hover { border-color: var(--accent-teal); color: var(--accent-teal); }
+
+.question-text {
+  font-family: var(--serif);
+  font-size: clamp(1rem, 3vw, 1.2rem);
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--text-primary);
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.01em;
+}
+.options { display: flex; flex-direction: column; gap: 0; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 1rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-card);
+  border-left: none;
+  border-right: none;
+  border-top: none;
+  cursor: pointer;
+  text-align: left;
+  transition: background var(--transition);
+  width: 100%;
+  -webkit-tap-highlight-color: transparent;
+}
+.options .option:last-child { border-bottom: none; }
+.option:hover:not(:disabled) { background: var(--accent-teal-pale); }
+.option:active:not(:disabled) { background: var(--bg-elevated); }
+.option.correct { background: rgba(0,212,170,0.1); border-left: 3px solid var(--accent-teal); }
+.option.wrong { background: var(--accent-rose-pale); border-left: 3px solid var(--accent-rose); }
+.option-letter {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--text-faint);
+  flex-shrink: 0;
+  width: 1.2rem;
+  padding-top: 3px;
+  letter-spacing: 0.05em;
+}
+.option-text {
+  font-size: 0.88rem;
+  color: var(--text-primary);
+  line-height: 1.6;
+}
+.option.correct .option-text { color: var(--accent-teal); }
+.option.wrong .option-text { color: var(--accent-rose); }
+
+.quiz-feedback {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--border);
+  background: var(--bg-card);
+  display: none;
+  font-size: 0.83rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  border-radius: 0 4px 4px 0;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { border-left-color: var(--accent-teal); background: rgba(0,212,170,0.06); }
+.quiz-feedback.wrong { border-left-color: var(--accent-rose); background: var(--accent-rose-pale); }
+.feedback-verdict {
+  font-family: var(--serif);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  font-size: 0.88rem;
+}
+.feedback-verdict.correct { color: var(--accent-teal); }
+.feedback-verdict.wrong { color: var(--accent-rose); }
+
+.btn-next {
+  display: none;
+  margin-top: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: var(--accent-teal);
+  color: var(--bg-primary);
+  border: none;
+  padding: 12px 26px;
+  cursor: pointer;
+  border-radius: var(--radius);
+  transition: var(--transition);
+  width: 100%;
+  text-align: center;
+  font-weight: 500;
+}
+.btn-next.show { display: block; }
+.btn-next:hover { background: #00ffcc; box-shadow: 0 0 20px rgba(0,212,170,0.3); }
+
+/* Certificate */
+.certificate {
+  display: none;
+  border: 1px solid var(--border-bright);
+  border-top: 3px solid var(--accent-teal);
+  padding: 2.5rem 2rem;
+  max-width: 580px;
+  text-align: center;
+  background: var(--bg-card);
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 0 40px rgba(0,212,170,0.08);
+}
+.certificate.show { display: block; }
+.cert-heading {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 4vw, 2rem);
+  font-weight: 400;
+  font-style: italic;
+  color: var(--text-primary);
+  margin-bottom: 0.4rem;
+}
+.cert-sub {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 2rem;
+  opacity: 0.6;
+}
+.cert-score {
+  font-family: var(--serif);
+  font-size: clamp(3rem, 8vw, 4rem);
+  font-weight: 600;
+  color: var(--accent-teal);
+  line-height: 1;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 20px rgba(0,212,170,0.4);
+}
+.cert-out-of {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  margin-bottom: 1.5rem;
+}
+.cert-name {
+  font-family: var(--serif);
+  font-size: clamp(1.2rem, 3vw, 1.5rem);
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  color: var(--text-primary);
+}
+.cert-date {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.cert-statement {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 1.5rem;
+  font-style: italic;
+}
+.btn-download {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  background: none;
+  border: 1px solid var(--accent-teal);
+  padding: 10px 24px;
+  cursor: pointer;
+  color: var(--accent-teal);
+  border-radius: var(--radius);
+  transition: var(--transition);
+  width: 100%;
+}
+.btn-download:hover { background: var(--accent-teal); color: var(--bg-primary); box-shadow: 0 0 20px rgba(0,212,170,0.3); }
+
+/* ===== GLOSSARY ===== */
+.glossary-alpha { margin-bottom: 2.5rem; }
+.alpha-group { margin-bottom: 1.75rem; }
+.alpha-letter {
+  font-family: var(--serif);
+  font-size: 1.5rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--accent-teal);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.4rem;
+  margin-bottom: 0.9rem;
+  opacity: 0.7;
+}
+.glossary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.glossary-entry {
+  padding: 1rem 1.25rem;
+  border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  transition: background var(--transition);
+  background: var(--bg-card);
+}
+.glossary-entry:hover { background: var(--bg-card-hover); }
+.gloss-term {
+  font-family: var(--serif);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--accent-teal);
+  margin-bottom: 0.3rem;
+}
+.gloss-def {
+  font-size: 0.76rem;
+  color: var(--text-secondary);
+  line-height: 1.65;
+}
+
+/* ===== ABOUT PAGE ===== */
+.builder-card {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+  border: 1px solid var(--border);
+  padding: 2rem;
+  background: var(--bg-card);
+  border-radius: 8px;
+}
+.builder-img { width: 100%; }
+.builder-img img {
+  width: 100%;
+  height: 100%;
+  max-height: 420px;
+  object-fit: cover;
+  border-radius: 6px;
+  transition: all 0.4s ease;
+  filter: brightness(0.9) contrast(1.05);
+  border: 1px solid var(--border-bright);
+}
+.builder-img img:hover {
+  transform: scale(1.03);
+  box-shadow: 0 12px 40px rgba(0,212,170,0.2);
+}
+
+@keyframes floatImg {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-6px); }
+  100% { transform: translateY(0px); }
+}
+.builder-img img { animation: floatImg 3s ease-in-out infinite; }
+.builder-name {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  margin-bottom: 0.3rem;
+  color: var(--text-primary);
+}
+.builder-role {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+  margin-bottom: 1rem;
+  opacity: 0.7;
+}
+.builder-text {
+  font-size: 0.9rem;
+  text-align: justify;
+  line-height: 1.8;
+  color: var(--text-secondary);
+  margin-bottom: 1rem;
+}
+.builder-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.builder-tags span {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  padding: 4px 8px;
+  border: 1px solid var(--border-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-teal);
+  background: var(--accent-teal-pale);
+  border-radius: 2px;
+}
+.cv-btn {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 10px 18px;
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  border: 1px solid var(--accent-teal);
+  color: var(--accent-teal);
+  text-decoration: none;
+  transition: all 0.25s ease;
+  background: transparent;
+  border-radius: var(--radius);
+}
+.cv-btn:hover {
+  background: var(--accent-teal);
+  color: var(--bg-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 0 20px rgba(0,212,170,0.3);
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1024px) {
+  nav.desktop-nav { display: none; }
+  .hamburger { display: flex; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stats-row .stat-item:nth-child(2) { border-right: none; }
+  .stats-row .stat-item:nth-child(3) { border-top: 1px solid var(--border); }
+  .stats-row .stat-item:nth-child(4) { border-top: 1px solid var(--border); border-right: none; }
+  .home-modules { grid-template-columns: 1fr 1fr; }
+  .module-item:nth-child(2) { border-right: none; }
+  .module-item:nth-child(3) { border-right: 1px solid var(--border); border-top: 1px solid var(--border); }
+  .module-item:nth-child(4) { border-right: none; }
+  .module-item:nth-child(5) { border-right: 1px solid var(--border); border-top: 1px solid var(--border); }
+  .module-item:nth-child(6) { border-right: none; border-top: 1px solid var(--border); }
+  .video-grid { grid-template-columns: 1fr 1fr; }
+  .glossary-grid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 768px) {
+  .page { padding: 2rem 1rem; }
+  .cover-grid { height: 300px; overflow: hidden; }
+  .cover-footer { grid-template-columns: 1fr; }
+  .cover-footer-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .cover-footer-item:last-child { border-bottom: none; }
+  .home-masthead-inner { grid-template-columns: 1fr; gap: 0.4rem; }
+  .home-date { text-align: left; }
+  .home-featured { grid-template-columns: 1fr; }
+  .featured-left { border-right: none; border-bottom: 1px solid var(--border); }
+  .featured-right { padding-top: 1.5rem; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .home-modules { grid-template-columns: 1fr; }
+  .module-item, .module-item:nth-child(n) { border-right: none !important; border-top: 1px solid var(--border); }
+  .module-item:first-child { border-top: none; }
+  .scientists-row { grid-template-columns: 1fr; }
+  .scientist-card { border-right: none; border-bottom: 1px solid var(--border); }
+  .scientist-card:last-child { border-bottom: none; }
+  .mechanism-inner { padding-left: 0; padding-right: 0; }
+  .mech-tag { display: none; }
+  .amr-context-grid { grid-template-columns: 1fr; }
+  .context-item { border-right: none; border-bottom: 1px solid var(--border); }
+  .context-item:last-child { border-bottom: none; }
+  .timeline-grid { grid-template-columns: 1fr; }
+  .timeline-col:first-child { border-right: none; border-bottom: 1px solid var(--border); }
+  .video-grid { grid-template-columns: 1fr; }
+  #search-input { width: 110px; font-size: 0.6rem; }
+  #search-input:focus { width: 150px; }
+  .builder-card { grid-template-columns: 1fr !important; padding: 1.2rem; }
+  .builder-img img { width: 100%; height: auto; max-height: none; animation: none; }
+}
+
+@media (max-width: 480px) {
+  .page { padding: 1.5rem 0.875rem; }
+  .header-top { padding: 0 0.875rem; height: 50px; }
+  .site-title { font-size: 0.9rem; }
+  .search-wrap { display: none; }
+  .stats-row { grid-template-columns: 1fr 1fr; }
+  .stat-val { font-size: 1.3rem; }
+  .stat-label { font-size: 0.5rem; }
+  .certificate { padding: 1.5rem 1rem; }
+  .cert-score { font-size: 2.8rem; }
+  .glossary-grid { grid-template-columns: 1fr; }
+  .filter-btn { padding: 8px 12px; font-size: 0.58rem; }
+  .papers-table { min-width: 500px; }
+  .quiz-layout { padding: 0; }
+}
+</style>
+</head>
+<body>
+
+<!-- DNA Background Canvas -->
+<canvas id="dna-canvas"></canvas>
+
+<!-- ===== COVER ===== -->
+<div id="cover">
+  <div class="cover-grid">
+    <div class="cover-photo">
+      <img src="Jennifer_Doudna_by_Christopher_Michel_in_2023_01.jpg" alt="Jennifer Doudna">
+    </div>
+    <div class="cover-photo">
+      <img src="Emmanuelle_Charpentier.jpg" alt="">
+    </div>
+  </div>
+  <div class="cover-content">
+    <div class="cover-rule"></div>
+    <div class="cover-label">A science education resource</div>
+    <h1 class="cover-title">CRISPR<br><em>&</em> Antimicrobial<br>Resistance</h1>
+    <p class="cover-subtitle">From the molecular mechanics of drug resistance to Nobel Prize–winning gene editing — a deep reading on one of medicine's most urgent problems.</p>
+    <div class="cover-actions">
+      <button class="btn-enter" id="enter-btn">Enter</button>
+      <a class="btn-link" href="https://www.nobelprize.org/prizes/chemistry/2020/summary/" target="_blank">Nobel Prize 2020 →</a>
+    </div>
+  </div>
+  <div class="cover-footer">
+    <div class="cover-footer-item">
+      <img class="cover-avatar" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Jennifer_Doudna_DF-SD-08-05316_%28cropped%29.jpg/300px-Jennifer_Doudna_DF-SD-08-05316_%28cropped%29.jpg" alt="Jennifer Doudna" onerror="this.style.display='none'">
+      <div>
+        <div class="cover-footer-name">Jennifer A. Doudna</div>
+        <div class="cover-footer-role">UC Berkeley · Nobel Prize in Chemistry 2020</div>
+      </div>
+    </div>
+    <div class="cover-footer-item">
+      <img class="cover-avatar" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Emmanuelle_Charpentier_-_Gabo_Prize_%28cropped%29.jpg/300px-Emmanuelle_Charpentier_-_Gabo_Prize_%28cropped%29.jpg" alt="Emmanuelle Charpentier" onerror="this.style.display='none'">
+      <div>
+        <div class="cover-footer-name">Emmanuelle Charpentier</div>
+        <div class="cover-footer-role">Max Planck Unit, Berlin · Nobel Prize in Chemistry 2020</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP ===== -->
+<div id="app">
+  <header>
+    <div class="header-top">
+      <div class="site-title" onclick="showPage('home')">CRISPR <span>& AMR</span></div>
+      <nav class="desktop-nav">
+        <button class="nav-btn active" onclick="showPage('home')">Overview</button>
+        <button class="nav-btn" onclick="showPage('amr')">AMR Science</button>
+        <button class="nav-btn" onclick="showPage('timeline')">Timeline</button>
+        <button class="nav-btn" onclick="showPage('papers')">Research</button>
+        <button class="nav-btn" onclick="showPage('videos')">Videos</button>
+        <button class="nav-btn" onclick="showPage('about')">About Me</button>
+        <button class="nav-btn" onclick="showPage('quiz')">Quiz</button>
+        <button class="nav-btn" onclick="showPage('glossary')">Glossary</button>
+      </nav>
+      <div class="header-right">
+        <div class="search-wrap">
+          <span class="search-icon">↗</span>
+          <input type="text" id="search-input" placeholder="Search…" oninput="doSearch(this.value)" onblur="setTimeout(()=>document.getElementById('search-results').classList.remove('open'),180)">
+          <div id="search-results"></div>
+        </div>
+        <button class="hamburger" id="hamburger-btn" onclick="toggleMenu()" aria-label="Menu" aria-expanded="false">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+    <div class="mobile-menu" id="mobile-menu" role="navigation" aria-label="Mobile navigation">
+      <button class="mob-nav-btn active" data-page="home" onclick="showPage('home');closeMenu()">Overview</button>
+      <button class="mob-nav-btn" data-page="amr" onclick="showPage('amr');closeMenu()">AMR Science</button>
+      <button class="mob-nav-btn" data-page="timeline" onclick="showPage('timeline');closeMenu()">Timeline</button>
+      <button class="mob-nav-btn" data-page="papers" onclick="showPage('papers');closeMenu()">Research</button>
+      <button class="mob-nav-btn" data-page="videos" onclick="showPage('videos');closeMenu()">Videos</button>
+      <button class="mob-nav-btn" data-page="about" onclick="showPage('about');closeMenu()">About Me</button>
+      <button class="mob-nav-btn" data-page="quiz" onclick="showPage('quiz');closeMenu()">Quiz</button>
+      <button class="mob-nav-btn" data-page="glossary" onclick="showPage('glossary');closeMenu()">Glossary</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HOME -->
+    <div class="page active" id="page-home">
+      <div class="home-masthead">
+        <div class="home-masthead-inner">
+          <div>
+            <div class="masthead-meta">Bioinformatics · Gene Editing · Global Health</div>
+            <h1 class="page-heading">The molecular arms race</h1>
+          </div>
+          <div class="home-date" id="today-date"></div>
+        </div>
+        <p class="lead">Bacteria have been evolving resistance to our antibiotics for decades. Now, the same gene-editing machinery they use to fight viruses may be our most powerful weapon against drug-resistant infections.</p>
+      </div>
+
+      <div class="home-featured">
+        <div class="featured-left">
+          <div class="feat-label">The Crisis</div>
+          <div class="feat-title">Antimicrobial resistance kills 700,000 people every year</div>
+          <div class="feat-body">By 2050, drug-resistant infections are projected to claim 10 million lives annually — more than cancer. The pipeline of new antibiotics has run dry, and bacteria are evolving faster than our ability to treat them. Resistance mechanisms span six major classes: efflux pumps that expel drugs before they act, enzymes that dismantle antibiotic molecules, and structural changes that make bacteria invisible to treatments.</div>
+          <button class="inline-link" onclick="showPage('amr')">Explore the mechanisms</button>
+        </div>
+        <div class="featured-right">
+          <div class="feat-label teal">The Response</div>
+          <div class="feat-title">CRISPR offers a programmable alternative to antibiotics</div>
+          <div class="feat-body">Jennifer Doudna and Emmanuelle Charpentier's 2012 <em>Science</em> paper showed that the Cas9 protein — guided by a short RNA sequence — could cut DNA at any point you specify. Applied to resistant bacteria, CRISPR can delete resistance genes, disrupt virulence factors, and even be delivered by bacteriophage directly to pathogenic species. The first CRISPR-based therapy, Casgevy, received FDA approval in late 2023.</div>
+          <button class="inline-link" onclick="showPage('timeline')">See the history</button>
+        </div>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-val">700K</div>
+          <div class="stat-label">Annual AMR deaths today</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">10M</div>
+          <div class="stat-label">Projected annual deaths by 2050</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">2012</div>
+          <div class="stat-label">CRISPR-Cas9 demonstrated</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-val">~20nt</div>
+          <div class="stat-label">Guide RNA target length</div>
+        </div>
+      </div>
+
+      <div class="scientists-row">
+        <div class="scientist-card">
+          <img class="scientist-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Jennifer_Doudna_DF-SD-08-05316_%28cropped%29.jpg/300px-Jennifer_Doudna_DF-SD-08-05316_%28cropped%29.jpg" alt="Jennifer Doudna" onerror="this.style.display='none'">
+          <div>
+            <div class="scientist-prize">Nobel Prize in Chemistry, 2020</div>
+            <div class="scientist-name">Jennifer A. Doudna</div>
+            <div class="scientist-bio">Professor of Chemistry and Molecular and Cell Biology at UC Berkeley, and a Howard Hughes Medical Institute Investigator. Her 2012 paper with Charpentier established CRISPR-Cas9 as a programmable gene editing tool. She founded the Innovative Genomics Institute to translate the technology into medicine.</div>
+          </div>
+        </div>
+        <div class="scientist-card">
+          <img class="scientist-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Emmanuelle_Charpentier_-_Gabo_Prize_%28cropped%29.jpg/300px-Emmanuelle_Charpentier_-_Gabo_Prize_%28cropped%29.jpg" alt="Emmanuelle Charpentier" onerror="this.style.display='none'">
+          <div>
+            <div class="scientist-prize">Nobel Prize in Chemistry, 2020</div>
+            <div class="scientist-name">Emmanuelle Charpentier</div>
+            <div class="scientist-bio">Director of the Max Planck Unit for the Science of Pathogens in Berlin. Her discovery of tracrRNA — the structural scaffold that activates Cas9 — was the key insight that made programmable gene editing possible. She and Doudna were the first two women to share a Nobel Prize in Chemistry.</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1rem;border-bottom:1px solid var(--border);padding-bottom:0.6rem;flex-wrap:wrap;gap:0.5rem;">
+        <h2 class="section-heading" style="margin-bottom:0">Learning modules</h2>
+        <span style="font-family:var(--mono);font-size:0.58rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--accent-teal);opacity:0.6">6 sections</span>
+      </div>
+      <div class="home-modules">
+        <div class="module-item" onclick="showPage('amr')">
+          <div class="module-number">01</div>
+          <div class="module-name">AMR Science</div>
+          <div class="module-desc">The six molecular mechanisms bacteria use to resist antibiotics, from efflux pumps to biofilm formation.</div>
+          <span class="module-arrow">→</span>
+        </div>
+        <div class="module-item" onclick="showPage('timeline')">
+          <div class="module-number">02</div>
+          <div class="module-name">Timeline</div>
+          <div class="module-desc">Parallel histories from Fleming's 1928 discovery through the 2023 FDA approval of the first CRISPR therapy.</div>
+          <span class="module-arrow">→</span>
+        </div>
+        <div class="module-item" onclick="showPage('papers')">
+          <div class="module-number">03</div>
+          <div class="module-name">Research</div>
+          <div class="module-desc">Curated peer-reviewed literature with plain-language summaries and direct links to PubMed and DOI.</div>
+          <span class="module-arrow">→</span>
+        </div>
+        <div class="module-item" onclick="showPage('videos')">
+          <div class="module-number">04</div>
+          <div class="module-name">Videos</div>
+          <div class="module-desc">Nobel Prize lectures, WHO talks on AMR, and interviews with the scientists behind CRISPR.</div>
+          <span class="module-arrow">→</span>
+        </div>
+        <div class="module-item" onclick="showPage('quiz')">
+          <div class="module-number">05</div>
+          <div class="module-name">Quiz</div>
+          <div class="module-desc">Twenty-five questions testing your understanding of AMR mechanisms and CRISPR-Cas9 science.</div>
+          <span class="module-arrow">→</span>
+        </div>
+        <div class="module-item" onclick="showPage('glossary')">
+          <div class="module-number">06</div>
+          <div class="module-name">Glossary</div>
+          <div class="module-desc">Definitions for every term used across the platform, from AMP to XDR.</div>
+          <span class="module-arrow">→</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- AMR -->
+    <div class="page" id="page-amr">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2.5rem;">
+        <div class="section-label">Module 01 — AMR Science</div>
+        <h1 class="page-heading">How bacteria resist antibiotics</h1>
+        <p class="lead">Resistance is not a single phenomenon but a collection of distinct molecular strategies. Understanding each mechanism is essential for designing drugs — and gene-editing approaches — that can overcome them.</p>
+      </div>
+      <div class="mechanism-list" id="mechanism-list"></div>
+      <hr class="section-rule">
+      <h2 class="section-heading">Context & consequences</h2>
+      <div class="amr-context-grid" id="amr-context"></div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="page" id="page-timeline">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2.5rem;">
+        <div class="section-label">Module 02 — Timeline</div>
+        <h1 class="page-heading">Discovery & consequence</h1>
+        <p class="lead">Two parallel histories: the progressive failure of antibiotics as bacteria evolved resistance, and the slow discovery of a bacterial immune system that would become gene editing's most powerful tool.</p>
+      </div>
+      <div class="timeline-grid">
+        <div class="timeline-col">
+          <div class="timeline-col-label">
+            <div class="tl-dot-label" style="background:var(--accent-rose)"></div>
+            Antimicrobial Resistance
+          </div>
+          <div id="amr-timeline"></div>
+        </div>
+        <div class="timeline-col">
+          <div class="timeline-col-label">
+            <div class="tl-dot-label" style="background:var(--accent-teal)"></div>
+            CRISPR Gene Editing
+          </div>
+          <div id="crispr-timeline"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAPERS -->
+    <div class="page" id="page-papers">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2rem;">
+        <div class="section-label">Module 03 — Research</div>
+        <h1 class="page-heading">Scientific literature</h1>
+        <p class="lead">Foundational and recent peer-reviewed papers on CRISPR-Cas9, antimicrobial resistance, and their intersection.</p>
+      </div>
+      <div class="filter-row" id="paper-filter-row">
+        <button class="filter-btn active" onclick="filterPapers('all',this)">All</button>
+        <button class="filter-btn" onclick="filterPapers('amr',this)">AMR</button>
+        <button class="filter-btn" onclick="filterPapers('crispr',this)">CRISPR</button>
+        <button class="filter-btn" onclick="filterPapers('therapeutic',this)">Therapeutic</button>
+        <button class="filter-btn" onclick="filterPapers('review',this)">Reviews</button>
+      </div>
+      <div class="papers-table-wrap">
+        <table class="papers-table" id="papers-table">
+          <thead>
+            <tr>
+              <th style="width:55%">Paper</th>
+              <th style="width:12%">Journal</th>
+              <th style="width:7%">Year</th>
+              <th style="width:10%">Type</th>
+              <th style="width:11%">Links</th>
+              <th style="width:5%"></th>
+            </tr>
+          </thead>
+          <tbody id="papers-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- VIDEOS -->
+    <div class="page" id="page-videos">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2rem;">
+        <div class="section-label">Module 04 — Videos</div>
+        <h1 class="page-heading">Lectures & interviews</h1>
+        <p class="lead">Nobel Prize lectures, animated explainers, WHO reports on AMR, and extended conversations with the researchers behind CRISPR.</p>
+      </div>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="filterVideos('all',this)">All</button>
+        <button class="filter-btn" onclick="filterVideos('crispr',this)">CRISPR</button>
+        <button class="filter-btn" onclick="filterVideos('amr',this)">AMR</button>
+        <button class="filter-btn" onclick="filterVideos('nobel',this)">Nobel</button>
+      </div>
+      <div class="video-grid" id="videos-grid"></div>
+    </div>
+
+    <!-- ABOUT -->
+    <div class="page" id="page-about">
+      <h1 class="page-heading">About the Builder</h1>
+      <div class="builder-card">
+        <div class="builder-img">
+          <img src="DARE.png" alt="Builder Photo">
+        </div>
+        <div class="builder-info">
+          <h2 class="builder-name">MUSTAPHA OLUWADARE ABDULSAMOD</h2>
+          <p class="builder-role">Microbiology Undergraduate · AMR Researcher · CRISPR Enthusiast</p>
+          <p class="builder-text">I am a first class microbiology graduate from the University of Lagos with a strong focus on antimicrobial resistance (AMR), microbial pathogenesis, and emerging gene-editing technologies such as CRISPR-Cas systems. My research explores how multidrug-resistant bacteria evolve, persist in clinical and environmental settings, and how alternative strategies like CRISPR-based antimicrobials can be used to combat them.</p>
+          <p class="builder-text">This platform was created to bridge the gap between advanced molecular microbiology research and public understanding, with a focus on the growing global threat of antimicrobial resistance. It translates CRISPR technology and AMR science into clear and accessible knowledge.</p>
+          <div class="builder-tags">
+            <span>AMR Research</span>
+            <span>CRISPR-Cas Systems</span>
+            <span>Bioinformatics</span>
+            <span>Public Health Microbiology</span>
+          </div>
+          <a href="https://drive.google.com/file/d/1AH9cv_2QIwH8Hi8HXoj4vqyj-GI0IMaO/view?usp=sharing" download class="cv-btn">Download CV</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ -->
+    <div class="page" id="page-quiz">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2rem;">
+        <div class="section-label">Module 05 — Assessment</div>
+        <h1 class="page-heading">Test your knowledge</h1>
+        <p class="lead">Twenty-five questions covering AMR mechanisms, CRISPR biology, and the intersection of the two.</p>
+      </div>
+      <div class="quiz-layout">
+        <div class="quiz-score-header">
+          <div class="score-display">Score: <span id="score-current">0</span> / <span id="score-total">25</span></div>
+          <button class="btn-reset" onclick="resetQuiz()">↺ Restart</button>
+        </div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-bar" style="width:0%"></div></div>
+        <div id="quiz-area"></div>
+        <div class="certificate" id="certificate">
+          <div class="cert-heading">Certificate of completion</div>
+          <div class="cert-sub">CRISPR & Antimicrobial Resistance — Science Education Resource</div>
+          <div style="font-size:0.8rem;color:var(--text-muted);margin-bottom:0.5rem;font-style:italic">Awarded to</div>
+          <div class="cert-name">Distinguished Learner</div>
+          <div class="cert-date" id="cert-date"></div>
+          <div class="cert-score" id="cert-score">0</div>
+          <div class="cert-out-of">out of 25</div>
+          <div class="cert-statement">This learner has demonstrated understanding of antimicrobial resistance mechanisms and CRISPR-Cas9 gene editing principles across 25 questions.</div>
+          <button class="btn-download" onclick="downloadCert()">Download certificate</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- GLOSSARY -->
+    <div class="page" id="page-glossary">
+      <div style="border-bottom:1px solid var(--border);padding-bottom:1.75rem;margin-bottom:2rem;">
+        <div class="section-label">Module 06 — Glossary</div>
+        <h1 class="page-heading">Terminology</h1>
+        <p class="lead">Definitions for every term used across this resource, from molecular mechanisms to research methodologies.</p>
+      </div>
+      <div id="glossary-container"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* ==========================
+   DNA HELIX BACKGROUND
+========================== */
+const dnaCanvas = document.getElementById('dna-canvas');
+const dnaCtx = dnaCanvas.getContext('2d');
+let dnaActive = false;
+let dnaAnimId = null;
+let dnaTime = 0;
+
+function resizeDNA() {
+  dnaCanvas.width = window.innerWidth;
+  dnaCanvas.height = window.innerHeight;
+}
+
+function drawDNA(t) {
+  const w = dnaCanvas.width;
+  const h = dnaCanvas.height;
+  dnaCtx.clearRect(0, 0, w, h);
+
+  const numStrands = Math.ceil(w / 320) + 1;
+  const strandSpacing = 320;
+
+  for (let s = 0; s < numStrands; s++) {
+    const xOffset = s * strandSpacing - (t * 0.4 % strandSpacing);
+    drawSingleHelix(xOffset, h, t + s * 40);
+  }
+}
+
+function drawSingleHelix(xBase, h, t) {
+  const amplitude = 55;
+  const freq = 0.018;
+  const speed = 0.008;
+  const totalPoints = Math.ceil(h / 6) + 1;
+
+  // Strand 1 points
+  const s1 = [], s2 = [];
+  for (let i = 0; i < totalPoints; i++) {
+    const y = i * 6;
+    const phase = y * freq + t * speed;
+    const x1 = xBase + amplitude * Math.sin(phase);
+    const x2 = xBase - amplitude * Math.sin(phase);
+    s1.push({x: x1, y});
+    s2.push({x: x2, y});
+  }
+
+  // Draw backbone strands
+  dnaCtx.beginPath();
+  dnaCtx.moveTo(s1[0].x, s1[0].y);
+  for (let i = 1; i < s1.length; i++) {
+    dnaCtx.lineTo(s1[i].x, s1[i].y);
+  }
+  dnaCtx.strokeStyle = 'rgba(0, 212, 170, 0.13)';
+  dnaCtx.lineWidth = 1.5;
+  dnaCtx.stroke();
+
+  dnaCtx.beginPath();
+  dnaCtx.moveTo(s2[0].x, s2[0].y);
+  for (let i = 1; i < s2.length; i++) {
+    dnaCtx.lineTo(s2[i].x, s2[i].y);
+  }
+  dnaCtx.strokeStyle = 'rgba(0, 180, 216, 0.1)';
+  dnaCtx.lineWidth = 1.5;
+  dnaCtx.stroke();
+
+  // Draw base pairs (rungs) — only when strands cross the visible "front"
+  const rungStep = 10;
+  for (let i = 0; i < s1.length; i += rungStep) {
+    const p1 = s1[i], p2 = s2[i];
+    const phase = p1.y * freq + t * speed;
+    const depth = Math.cos(phase); // depth: 1 = front, -1 = back
+
+    if (depth > 0) {
+      // Draw rung
+      dnaCtx.beginPath();
+      dnaCtx.moveTo(p1.x, p1.y);
+      dnaCtx.lineTo(p2.x, p2.y);
+      const alpha = depth * 0.18;
+      // Alternate rung colors
+      const rungColor = (i % 20 === 0)
+        ? `rgba(0, 212, 170, ${alpha})`
+        : `rgba(240, 165, 0, ${alpha * 0.6})`;
+      dnaCtx.strokeStyle = rungColor;
+      dnaCtx.lineWidth = 1;
+      dnaCtx.stroke();
+
+      // Nodes at each end
+      const nodeAlpha = depth * 0.25;
+      dnaCtx.beginPath();
+      dnaCtx.arc(p1.x, p1.y, 2.2, 0, Math.PI * 2);
+      dnaCtx.fillStyle = `rgba(0, 212, 170, ${nodeAlpha})`;
+      dnaCtx.fill();
+
+      dnaCtx.beginPath();
+      dnaCtx.arc(p2.x, p2.y, 2.2, 0, Math.PI * 2);
+      dnaCtx.fillStyle = `rgba(0, 180, 216, ${nodeAlpha})`;
+      dnaCtx.fill();
+    }
+  }
+}
+
+function animateDNA() {
+  if (!dnaActive) return;
+  dnaTime++;
+  drawDNA(dnaTime);
+  dnaAnimId = requestAnimationFrame(animateDNA);
+}
+
+function startDNA() {
+  if (dnaActive) return;
+  dnaActive = true;
+  resizeDNA();
+  dnaCanvas.classList.add('visible');
+  animateDNA();
+}
+
+function stopDNA() {
+  dnaActive = false;
+  dnaCanvas.classList.remove('visible');
+  if (dnaAnimId) { cancelAnimationFrame(dnaAnimId); dnaAnimId = null; }
+  dnaCtx.clearRect(0, 0, dnaCanvas.width, dnaCanvas.height);
+}
+
+window.addEventListener('resize', () => { if (dnaActive) resizeDNA(); });
+
+/* ==========================
+   DATA
+========================== */
+const mechanisms = [
+  {num:'01', name:'Efflux Pumps', sub:'Active drug expulsion', tag:'Multi-drug', tagClass:'red',
+   simple:`Bacteria use protein pumps embedded in their cell membrane to actively expel antibiotics before the drugs reach their target. Powered by proton gradients or ATP, these pumps can remove multiple drug classes simultaneously — the molecular basis of multi-drug resistance. In <em>Pseudomonas aeruginosa</em>, the MexAB-OprM system spans both membranes and is a primary clinical obstacle.`,
+   deep:`Efflux pumps fall into five major families: RND, MFS, SMR, MATE, and ABC. The RND family is most clinically significant in Gram-negative bacteria. CRISPR-Cas9 strategies to disrupt the genes encoding these pumps have been shown to restore antibiotic susceptibility in laboratory models. Overexpression of pump-encoding genes is frequently triggered by antibiotic exposure itself, accelerating resistance under selection pressure.`,
+   link:'https://www.sciencedirect.com/science/article/abs/pii/S0882401023002152'},
+  {num:'02', name:'Enzymatic Degradation', sub:'Chemical inactivation of antibiotics', tag:'ESBLs · NDM-1', tagClass:'amber',
+   simple:`Bacteria produce enzymes that chemically destroy antibiotic molecules. The best-studied example is beta-lactamase, which cleaves the beta-lactam ring of penicillins and cephalosporins. Extended-Spectrum Beta-Lactamases (ESBLs) can inactivate nearly all penicillins and cephalosporins. Carbapenemases — including NDM-1 — go further, hydrolyzing the last-resort carbapenem class.`,
+   deep:`Over 1,000 beta-lactamase variants are catalogued across four classes (A–D). Class B metallo-beta-lactamases (MBLs), including NDM-1 and VIM, require zinc cofactors and cannot be inhibited by classical inhibitors like clavulanic acid. CRISPR can specifically target and excise resistance gene cassettes like <em>blaKPC</em> and <em>blaNDM</em> from plasmid DNA, validated in several <em>in vitro</em> and murine studies.`,
+   link:'http://sciencedirect.com/topics/biochemistry-genetics-and-molecular-biology/enzymatic-degradation'},
+  {num:'03', name:'Target Modification', sub:'Altering the drug binding site', tag:'MRSA · mecA', tagClass:'slate',
+   simple:`Bacteria mutate or structurally modify the molecule that an antibiotic is designed to bind, preventing drug-target interaction. MRSA uses this strategy: the <em>mecA</em> gene encodes an alternate penicillin-binding protein (PBP2a) with very low affinity for all beta-lactam antibiotics. Ribosomal methylation (encoded by <em>erm</em> genes) similarly prevents macrolide binding to the 23S rRNA.`,
+   deep:`PBP2a is carried on a mobile genetic element, SCCmec, which can transfer between strains. Fluoroquinolone resistance typically arises from point mutations in <em>gyrA</em> and <em>parC</em> genes encoding DNA gyrase and topoisomerase IV. CRISPR-mediated disruption of <em>mecA</em> has been demonstrated to re-sensitize MRSA to oxacillin in model systems.`,
+   link:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10525618/'},
+  {num:'04', name:'Biofilm Formation', sub:'Protective community architecture', tag:'Chronic infections', tagClass:'teal',
+   simple:`Bacteria form dense, surface-attached communities encased in a self-produced extracellular matrix (EPS). Cells within biofilms can be up to 1,000 times more resistant to antibiotics than their free-floating counterparts, due to diffusion barriers, nutrient gradients that induce metabolic dormancy, and coordinated stress responses. Biofilms account for an estimated 65–80% of chronic bacterial infections.`,
+   deep:`Biofilm formation proceeds in stages: reversible attachment, irreversible attachment with EPS synthesis, microcolony maturation, and dispersal. The entire process is coordinated by quorum sensing (QS). CRISPR has been applied to disrupt QS genes (<em>lasI</em>, <em>rhlI</em> in <em>P. aeruginosa</em>), reducing biofilm density by up to 80% in some studies.`,
+   link:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8578483/'},
+  {num:'05', name:'Horizontal Gene Transfer', sub:'Spreading resistance between species', tag:'Plasmids · HGT', tagClass:'teal',
+   simple:`Bacteria share resistance genes through three mechanisms: conjugation (direct plasmid transfer between cells), transformation (uptake of environmental DNA), and transduction (phage-mediated transfer). This allows resistance to spread rapidly — not just within a species, but across genus and family boundaries — creating multi-resistant populations in days rather than generations.`,
+   deep:`Conjugative plasmids carry integrons — genetic platforms that capture resistance gene cassettes via site-specific recombination. Class 1 integrons are most clinically important, often carrying multiple resistance genes in a single cassette. The spread of <em>mcr-1</em> from Chinese livestock into human clinical isolates globally within 18 months illustrates how quickly HGT can disseminate resistance determinants.`,
+   link:'https://pmc.ncbi.nlm.nih.gov/articles/PMC4536854/'},
+  {num:'06', name:'Reduced Permeability', sub:'Blocking antibiotic entry', tag:'Gram-negative', tagClass:'red',
+   simple:`Gram-negative bacteria can reduce expression of outer membrane proteins (porins) through which antibiotics enter the cell. Decreased or absent porins create a diffusion barrier that keeps intracellular antibiotic concentrations below therapeutic levels — especially effective against hydrophilic drugs such as carbapenems and fluoroquinolones.`,
+   deep:`The outer membrane porins OmpF and OmpC are primary routes of entry for many antibiotics. Loss-of-function mutations — often selected by antibiotic exposure — dramatically reduce permeability. The combination of porin loss with carbapenemase production creates pan-drug-resistant phenotypes. In <em>Klebsiella pneumoniae</em>, sequential acquisition of <em>blaKPC</em> and OmpK35/OmpK36 porin loss is a well-documented pathway to carbapenem resistance.`,
+   link:'https://www.frontiersin.org/journals/microbiology/articles/10.3389/fmicb.2026.1734749/full'},
+];
+
+const contextCards = [
+  {label:'Historical context', title:"Fleming's warning", text:"In his 1945 Nobel Prize acceptance speech, Alexander Fleming warned that overuse of penicillin would produce resistant organisms. Within a decade, penicillin-resistant <em>S. aureus</em> had spread globally. His lecture remains one of medicine's most prophetic public statements."},
+  {label:'Global threat', title:'The post-antibiotic scenario', text:"The O'Neill Review (2016) projected 10 million annual deaths from AMR by 2050 — and a $100 trillion cumulative economic loss. Routine surgeries, cancer chemotherapy, and organ transplants could become life-threatening as post-operative infections become untreatable."},
+  {label:'Ecology', title:'Agriculture as a driver', text:"Approximately 73% of globally consumed antibiotics are used in food animal production, often as growth promoters or prophylactics. Colistin resistance (<em>mcr-1</em>) was detected in Chinese livestock in 2015 and has since been found in over 70 countries — a consequence of agricultural antibiotic overuse."},
+];
+
+const amrTimeline = [
+  {year:'1928', title:'Penicillin discovered', text:"Alexander Fleming observes that <em>Penicillium</em> mold inhibits <em>S. aureus</em> growth on a contaminated plate.", color:'teal'},
+  {year:'1940', title:'First resistance documented', text:"Penicillin-resistant <em>S. aureus</em> strains appear in London hospitals within two years of clinical penicillin use.", color:'red'},
+  {year:'1945', title:"Fleming's Nobel warning", text:"Fleming predicts resistant organisms will emerge from antibiotic overuse, a warning that proves entirely accurate.", color:'red'},
+  {year:'1961', title:'MRSA identified', text:"Methicillin-Resistant <em>S. aureus</em> is detected in the UK, one year after methicillin's introduction.", color:'red'},
+  {year:'1983', title:'VRE emerges', text:"Vancomycin-Resistant <em>Enterococcus</em> identified, threatening treatment of Gram-positive infections.", color:'red'},
+  {year:'2009', title:'NDM-1 reported', text:"New Delhi metallo-beta-lactamase-1 identified in a Swedish patient treated in India; spreads to 70+ countries.", color:'red'},
+  {year:'2016', title:"O'Neill Review published", text:"UK review projects 10 million annual deaths by 2050, catalyzing the WHO Global Action Plan on AMR.", color:'red'},
+  {year:'2024', title:'CRISPR antimicrobial trial', text:"First CRISPR-based antimicrobial enters Phase II for MDR bacterial infections.", color:'teal'},
+];
+
+const crisprTimeline = [
+  {year:'1987', title:'Unusual repeats noticed', text:"Yoshizumi Ishino sequences a peculiar repetitive element in <em>E. coli</em>; its function is unknown for years.", color:'teal'},
+  {year:'1993', title:'Repeats found broadly', text:"Francisco Mojica observes similar sequences in archaeal genomes, beginning systematic study.", color:'teal'},
+  {year:'2005', title:'Spacers match viral DNA', text:"Three independent groups find that CRISPR spacers correspond to bacteriophage sequences — evidence of adaptive immunity.", color:'teal'},
+  {year:'2007', title:'CRISPR immunity confirmed', text:"Barrangou et al. demonstrate bacteria incorporate spacers from invading phages and use them as memory.", color:'teal'},
+  {year:'2012', title:'Cas9 programmed for editing', text:"Doudna, Charpentier et al. show Cas9 + guide RNA can be directed to cut any DNA sequence. Published in <em>Science</em>.", color:'teal'},
+  {year:'2013', title:'Mammalian cell editing', text:"Zhang and Church labs demonstrate CRISPR-Cas9 editing in human and mouse cells.", color:'teal'},
+  {year:'2016', title:'CRISPR vs AMR demonstrated', text:"Bikard et al. use phage-delivered CRISPR to eliminate drug-resistant bacteria in mouse models.", color:'teal'},
+  {year:'2020', title:'Nobel Prize in Chemistry', text:"Doudna and Charpentier awarded the Nobel Prize for CRISPR-Cas9 development.", color:'teal'},
+  {year:'2023', title:'First CRISPR therapy approved', text:"Casgevy (exa-cel) approved by FDA and EMA for sickle cell disease and beta-thalassemia.", color:'teal'},
+];
+
+const papers = [
+  {cat:'crispr', journal:'Science', year:'2012', title:'A Programmable Dual-RNA–Guided DNA Endonuclease in Adaptive Bacterial Immunity', authors:'Jinek M, Chylinski K, Fonfara I, Hauer M, Doudna JA, Charpentier E.', summary:'The landmark paper establishing CRISPR-Cas9 as a programmable gene editing tool.', doi:'https://doi.org/10.1126/science.1225829', pubmed:'https://pubmed.ncbi.nlm.nih.gov/22745249/'},
+  {cat:'crispr', journal:'Nature', year:'2019', title:'Search-and-replace genome editing without double-strand breaks or donor DNA', authors:'Anzalone AV, Randolph PB, Davis JR, et al.', summary:'Introduced prime editing, a CRISPR-derived technology for precise insertions, deletions, and substitutions without double-strand breaks.', doi:'https://doi.org/10.1038/s41586-019-1711-4', pubmed:'https://pubmed.ncbi.nlm.nih.gov/31634902/'},
+  {cat:'amr', journal:'Archives of Microbiology', year:'2024', title:'Biofilm-mediated infections by multidrug-resistant microbes: a comprehensive exploration and forward perspectives', authors:'Zafer MM, Mohamed GA, Ibrahim SRM, Ghosh S, Bornman C, Elfaky MA', summary:'Comprehensively reviews the role of biofilms in multidrug-resistant infections, highlighting mechanisms of biofilm formation, antimicrobial tolerance, immune evasion, and emerging strategies for prevention and treatment.', doi:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10867068/', pubmed:'https://pmc.ncbi.nlm.nih.gov/articles/PMC10867068/'},
+  {cat:'review', journal:'Infection and Drug Resistance', year:'2024', title:'CRISPR-Cas Systems in the Fight Against Antimicrobial Resistance: Current Status, Potentials, and Future Directions', authors:'Ahmed MM, Kayode HH, Okesanya OJ, et al.', summary:'Reviews CRISPR-Cas technologies as innovative tools to combat antimicrobial resistance, including targeted elimination of resistance genes, pathogen-specific killing, and biofilm control.', doi:'https://doi.org/10.2147/IDR.S494327', pubmed:'https://pubmed.ncbi.nlm.nih.gov/39619730/'},
+  {cat:'therapeutic', journal:'PNAS', year:'2009', title:'Engineered bacteriophage targeting gene networks as adjuvants for antibiotic therapy', authors:'Lu TK, Collins JJ', summary:'Demonstrates genetically engineered bacteriophages targeting bacterial gene networks involved in antibiotic resistance, significantly enhancing antibiotic efficacy.', doi:'https://doi.org/10.1073/pnas.0800442106', pubmed:'https://pubmed.ncbi.nlm.nih.gov/19255432/'},
+  {cat:'amr', journal:'Therapeutic Advances in Drug Safety', year:'2014', title:'Antimicrobial resistance: risk associated with antibiotic overuse and initiatives to reduce the problem', authors:'Llor C, Bjerrum L', summary:'Reviews the contribution of antibiotic overuse to antimicrobial resistance and discusses key stewardship and public health initiatives.', doi:'https://doi.org/10.1177/2042098614554919', pubmed:'https://pubmed.ncbi.nlm.nih.gov/25436105/'},
+  {cat:'crispr', journal:'Cell', year:'2014', title:'Development and Applications of CRISPR-Cas9 for Genome Engineering', authors:'Hsu PD, Lander ES, Zhang F', summary:'Reviews CRISPR-Cas9 genome editing technology, describing its molecular mechanism, engineering adaptations, and broad applications.', doi:'https://doi.org/10.1016/j.cell.2014.05.010', pubmed:''},
+  {cat:'review', journal:'Nature Reviews Microbiology', year:'2014', title:'CRISPR-Cas systems: beyond adaptive immunity', authors:'Westra ER, Buckling A, Fineran PC', summary:'Reviews CRISPR-Cas systems beyond their classical role in adaptive immunity, highlighting regulatory roles, ecological significance, and biotechnological applications.', doi:'https://doi.org/10.1038/nrmicro3241', pubmed:'https://pubmed.ncbi.nlm.nih.gov/24704746/'},
+  {cat:'therapeutic', journal:'Infection and Drug Resistance', year:'2022', title:'The Application of the CRISPR-Cas System in Antibiotic Resistance', authors:'Tao S, Chen H, Li N, Liang W', summary:'Reviews CRISPR-Cas systems in addressing antibiotic resistance, including gene editing strategies for resistance gene disruption and potential clinical applications.', doi:'https://doi.org/10.2147/IDR.S370869', pubmed:'https://pubmed.ncbi.nlm.nih.gov/35942309/'},
+  {cat:'amr', journal:'IJID Regions', year:'2023', title:'Antimicrobial resistance – A global problem in need of global solutions', authors:'Petersen E, Lee SS, Blumberg L, Levison ME', summary:'Highlights antimicrobial resistance as a major global public health threat and emphasizes the need for coordinated international strategies and policy actions.', doi:'https://doi.org/10.1016/j.ijregi.2023.10.005', pubmed:'https://pubmed.ncbi.nlm.nih.gov/38020183/'},
+  {cat:'review', journal:'Genomics, Proteomics & Bioinformatics', year:'2025', title:'CRISPR Technology and Its Emerging Applications', authors:'Zhang X, Ma D, Liu F', summary:'Reviews CRISPR technology and its expanding applications in genome editing, functional genomics, and emerging therapeutic and biotechnological uses.', doi:'https://doi.org/10.1093/gpbjnl/qzaf034', pubmed:'https://pubmed.ncbi.nlm.nih.gov/40268745/'},
+  {cat:'crispr', journal:'Science', year:'2017', title:'RNA editing with CRISPR-Cas13', authors:'Cox DBT, Gootenberg JS, Abudayyeh OO, et al.', summary:'Describes development of CRISPR-Cas13 systems for programmable RNA editing, enabling targeted RNA knockdown without altering DNA.', doi:'https://doi.org/10.1126/science.aaq0180', pubmed:'https://pubmed.ncbi.nlm.nih.gov/29070703/'},
+  {cat:'review', journal:'Frontiers in Systems Biology', year:'2025', title:'Unraveling the role of mobile genetic elements in antibiotic resistance transmission and defense strategies in bacteria', authors:'Kumavath R, Gupta P, Tatta ER, et al.', summary:'Reviews how mobile genetic elements contribute to the dissemination of antimicrobial resistance and bacterial defense strategies.', doi:'https://doi.org/10.3389/fsysb.2025.1557413', pubmed:'https://doi.org/10.3389/fsysb.2025.1557413'},
+  {cat:'crispr', journal:'Frontiers in Microbiology', year:'2026', title:'CRISPR-Cas systems as next-generation antimicrobials: a systemic review', authors:'Wizrah MSI', summary:'Systematic review of CRISPR-Cas systems as next-generation antimicrobials, focusing on mechanisms of action, delivery platforms, and translational challenges.', doi:'https://doi.org/10.3389/fmicb.2026.1747931', pubmed:'https://doi.org/10.3389/fmicb.2026.1747931'},
+  {cat:'amr', journal:'Healthcare (Basel)', year:'2023', title:'Antimicrobial Resistance: A Growing Serious Threat for Global Public Health', authors:'Salam MA, Al-Amin MY, Salam MT, et al.', summary:'Discusses antimicrobial resistance as a major and escalating global public health threat, emphasizing epidemiology, drivers of resistance, and prevention strategies.', doi:'https://doi.org/10.3390/healthcare11131946', pubmed:'https://pubmed.ncbi.nlm.nih.gov/37444780/'},
+];
+
+const videos = [
+  {cat:'crispr', id:'2pp17E4E-O8', url:'https://www.youtube.com/watch?v=2pp17E4E-O8', title:'CRISPR-Cas9 Genome Editing Explained', channel:'Nature Video', desc:'Explains how CRISPR-Cas9 acts as molecular scissors to edit DNA with high precision.'},
+  {cat:'crispr', id:'aOl0IDhzLCo', url:'https://www.youtube.com/watch?v=aOl0IDhzLCo', title:'CRISPR and the future of gene editing', channel:'MIT / Lecture', desc:'Explores emerging CRISPR technologies and their potential in future genetic therapies.'},
+  {cat:'crispr', id:'nxwvXEup-T0', url:'https://www.youtube.com/watch?v=nxwvXEup-T0', title:'Jennifer Doudna on CRISPR, One-Time Cures, and Science Communication', channel:'UC Berkeley / iBiology', desc:'Discusses CRISPR development and its promise for one-time genetic cures.'},
+  {cat:'crispr', id:'47pkFey3CZ0', url:'https://www.youtube.com/watch?v=47pkFey3CZ0', title:'Jennifer Doudna: CRISPR Basics', channel:'World Science Festival', desc:'Breaks down the foundational principles of CRISPR gene editing technology.'},
+  {cat:'crispr', id:'4OGAz1j5yF8', url:'https://www.youtube.com/watch?v=4OGAz1j5yF8', title:'The Genetic Revolution: The Manipulation of Human DNA', channel:'Documentary Channel', desc:'Explores how genome editing tools like CRISPR are reshaping genetics.'},
+  {cat:'amr', id:'znnp-Ivj2ek', url:'https://www.youtube.com/watch?v=znnp-Ivj2ek', title:'What causes antibiotic resistance? - Kevin Wu', channel:'TED-Ed', desc:'Explains how misuse and overuse of antibiotics drive bacterial resistance evolution.'},
+  {cat:'amr', id:'o3oDpCb7VqI', url:'https://www.youtube.com/watch?v=o3oDpCb7VqI', title:"Maryn McKenna: What do we do when antibiotics don't work anymore?", channel:'TED Talks', desc:'Discusses global health challenges when antibiotics lose effectiveness.'},
+  {cat:'amr', id:'P6htK_5ZFpU', url:'https://www.youtube.com/watch?v=P6htK_5ZFpU', title:'Antibiotic Resistance: How Humans Ruined Miracle Drugs', channel:'Educational Science', desc:'Shows how antibiotic misuse accelerates the emergence of resistant bacteria.'},
+  {cat:'amr', id:'nWLRTFGpYuE', url:'https://www.youtube.com/watch?v=nWLRTFGpYuE', title:'Can Phages Save Us From Superbugs?', channel:'Science Animation', desc:'Explores bacteriophage therapy as an alternative to antibiotics.'},
+  {cat:'amr', id:'2ig6ktJGTWk', url:'https://www.youtube.com/watch?v=2ig6ktJGTWk', title:'The Antibiotic That Saved Millions and Built a Pharma Giant', channel:'History of Medicine', desc:'Describes discovery of antibiotics and their impact on modern medicine.'},
+  {cat:'nobel', id:'RqDEMjfx9Po', url:'https://www.youtube.com/watch?v=RqDEMjfx9Po', title:'A Brief History of CRISPR - Part One', channel:'iBiology', desc:'Covers the early discovery and development of CRISPR systems.'},
+  {cat:'nobel', id:'cuHD7jCY8X4', url:'https://www.youtube.com/watch?v=cuHD7jCY8X4', title:'Nobel winners explain CRISPR Cas9 gene editing', channel:'Good Chemistry', desc:'Explains how CRISPR-Cas9 became a revolutionary genome editing tool.'},
+  {cat:'nobel', id:'cUe-cOgpDDw', url:'https://www.youtube.com/watch?v=cUe-cOgpDDw', title:'Into the Future with CRISPR Technology with Jennifer Doudna', channel:'World Science Festival', desc:'Discusses future applications of CRISPR in medicine and biotechnology.'},
+  {cat:'nobel', id:'KSrSIErIxMQ', url:'https://www.youtube.com/watch?v=KSrSIErIxMQ', title:'Nobel Lecture: Jennifer Doudna', channel:'Nobel Prize', desc:'Official Nobel lecture explaining CRISPR discovery and impact.'},
+  {cat:'nobel', id:'xQempO4YvRw', url:'https://www.youtube.com/watch?v=xQempO4YvRw', title:'CRISPR Biology and the Future of Genome Editing', channel:'Science Forum', desc:'Explores ethical and scientific implications of genome editing technologies.'},
+];
+
+const quizQs = [
+  {q:'What does CRISPR stand for?', opts:['Clustered Regularly Interspaced Short Palindromic Repeats','Controlled Rapid In-vivo Sequence Protein Replacement','CRISPR Regulatory Intervention for Sequence Programmed Repair','Cellular RNA Integration and Sequence Processing Repeats'], ans:0, exp:'CRISPR stands for Clustered Regularly Interspaced Short Palindromic Repeats — a natural bacterial immune system where short viral sequences are stored between palindromic repeats as immune memory.'},
+  {q:'Which enzyme is used in CRISPR-Cas9 to cleave DNA?', opts:['RNA polymerase','Cas9 endonuclease','DNA ligase','Restriction endonuclease EcoRI'], ans:1, exp:"Cas9 is an RNA-guided endonuclease (the 'molecular scissors') derived from <em>Streptococcus pyogenes</em>. It creates double-strand breaks at genomic sites specified by the guide RNA."},
+  {q:'What PAM sequence does SpCas9 require?', opts:["5'-TAA-3'","5'-TTTV-3'","5'-NGG-3'","5'-AATAAA-3'"], ans:2, exp:"The Protospacer Adjacent Motif (PAM) for SpCas9 is 5'-NGG-3'. This sequence must be immediately 3' of the target site for Cas9 to bind and cleave."},
+  {q:'Which resistance mechanism involves bacteria pumping antibiotics out of the cell?', opts:['Target modification','Enzymatic degradation','Efflux pumps','Biofilm formation'], ans:2, exp:'Efflux pumps are membrane transporters that actively export antibiotics from bacterial cells. They are energised by proton gradients and can confer resistance to multiple drug classes simultaneously.'},
+  {q:'What altered protein does MRSA produce to resist beta-lactam antibiotics?', opts:['Beta-lactamase TEM-1','Penicillin-Binding Protein 2a (PBP2a)','NDM-1 metallo-beta-lactamase','OmpF porin'], ans:1, exp:'MRSA carries the <em>mecA</em> gene encoding PBP2a, a transpeptidase with extremely low affinity for all beta-lactam antibiotics including methicillin and oxacillin.'},
+  {q:'In which year did Doudna and Charpentier win the Nobel Prize in Chemistry?', opts:['2018','2019','2020','2021'], ans:2, exp:'Doudna and Charpentier were awarded the 2020 Nobel Prize in Chemistry for developing CRISPR-Cas9 as a programmable gene editing tool. They were the first two women to share a Nobel Prize in Chemistry.'},
+  {q:'What does HDR stand for in CRISPR repair?', opts:['Homology-Directed Repair','Heterogeneous DNA Recombination','High Dimensional Restoration','Horizontal DNA Replacement'], ans:0, exp:'Homology-Directed Repair (HDR) is a precise DNA repair pathway that uses a donor template to make exact edits — in contrast to NHEJ, which is error-prone and creates indels.'},
+  {q:'Where was plasmid-mediated colistin resistance (mcr-1) first identified?', opts:['S. aureus in the UK','K. pneumoniae in the USA','E. coli in China','P. aeruginosa in India'], ans:2, exp:'The <em>mcr-1</em> gene was first identified in <em>E. coli</em> from livestock and hospital patients in China, reported by Liu et al. in <em>The Lancet Infectious Diseases</em> in 2015.'},
+  {q:'Biofilms can make bacteria how many times more resistant to antibiotics?', opts:['5–10 times','50–100 times','Up to 1,000 times','No different from planktonic cells'], ans:2, exp:'Bacteria within biofilms can be up to 1,000 times more resistant than planktonic counterparts due to diffusion barriers in the EPS matrix, metabolic dormancy, and persister cell formation.'},
+  {q:'What is horizontal gene transfer?', opts:['DNA replication between parent and daughter cells','Transfer of genetic material between different bacteria','Transcription from DNA to RNA','Translation of RNA to protein'], ans:1, exp:'HGT is transfer of genetic material between organisms other than parent-offspring. It occurs via conjugation, transformation, and transduction, and is the primary mechanism spreading resistance genes between species.'},
+  {q:'Which CRISPR protein does the SHERLOCK diagnostic platform use?', opts:['Cas9','Cas12a','Cas13a','dCas9'], ans:2, exp:'SHERLOCK uses Cas13a, which targets RNA and exhibits collateral cleavage upon recognising its target, generating a detectable signal.'},
+  {q:"What does the O'Neill Review project for AMR deaths by 2050?", opts:['1 million annually','5 million annually','10 million annually','50 million annually'], ans:2, exp:"The 2016 O'Neill Review projected 10 million annual deaths from AMR by 2050, which would exceed cancer as a cause of premature death."},
+  {q:'To which enzyme class does NDM-1 belong?', opts:['Serine beta-lactamase (Class A)','Metallo-beta-lactamase (Class B)','Oxacillinase (Class D)','Aminoglycoside acetyltransferase'], ans:1, exp:'NDM-1 is a Class B metallo-beta-lactamase requiring zinc cofactors. It hydrolyses virtually all beta-lactams including carbapenems.'},
+  {q:'Which CRISPR-based therapy first received FDA approval?', opts:['Casgevy (exa-cel)','EDIT-101','NT-SNS-062','NTLA-2001'], ans:0, exp:'Casgevy (exagamglogene autotemcel) received FDA approval in December 2023 for sickle cell disease and transfusion-dependent beta-thalassemia.'},
+  {q:'What component of CRISPR-Cas9 determines target specificity?', opts:['The PAM sequence alone','The Cas9 protein tertiary structure','The 20-nucleotide spacer in the guide RNA','The ATP cofactor'], ans:2, exp:'Target specificity is set by the 20-nucleotide spacer sequence within the single guide RNA (sgRNA). Changing this sequence redirects Cas9 to virtually any genomic locus adjacent to a PAM site.'},
+  {q:'Which of these is an ESKAPE pathogen?', opts:['Mycobacterium tuberculosis','Bacillus anthracis','Acinetobacter baumannii','Clostridium botulinum'], ans:2, exp:"ESKAPE: <em>Enterococcus faecium</em>, <em>Staphylococcus aureus</em>, <em>Klebsiella pneumoniae</em>, <em>Acinetobacter baumannii</em>, <em>Pseudomonas aeruginosa</em>, and <em>Enterobacter</em> spp."},
+  {q:'Approximately what fraction of globally sold antibiotics are used in animal agriculture?', opts:['~20%','~40%','~73%','~90%'], ans:2, exp:'Around 73% of globally consumed antibiotics are used in food animal production, often as growth promoters or prophylactics.'},
+  {q:'CRISPR naturally functions as what in bacteria?', opts:['A metabolic pathway','An adaptive immune system','A protein synthesis mechanism','A DNA replication complex'], ans:1, exp:'CRISPR is an adaptive immune system in approximately 50% of bacteria and ~90% of archaea. Cells store fragments of viral DNA between CRISPR repeats and use Cas proteins to recognise and destroy matching sequences.'},
+  {q:'What is the role of tracrRNA in CRISPR-Cas9?', opts:["It is the same as guide RNA","It encodes the Cas9 protein","It provides structural scaffold for Cas9 binding and activates the complex","It degrades non-target DNA"], ans:2, exp:"The trans-activating crRNA (tracrRNA), identified by Charpentier's group, provides a structural scaffold that activates Cas9. It is fused with crRNA to produce the sgRNA."},
+  {q:'What does NHEJ produce when repairing CRISPR-induced breaks?', opts:['Precise point mutations','Error-prone insertions or deletions (indels)','Complete gene excisions','Large chromosomal inversions'], ans:1, exp:'Non-Homologous End Joining is an error-prone repair pathway that joins broken ends without a template, typically creating small insertions or deletions (indels).'},
+  {q:'What is a plasmid in the context of AMR?', opts:['A region of the bacterial chromosome','A viral capsid protein','A small circular DNA element that replicates independently and can carry resistance genes','An enzyme that inactivates antibiotics'], ans:2, exp:'Plasmids are small, circular, autonomously replicating DNA molecules separate from the main chromosome. They can carry multiple resistance gene cassettes and transfer between bacteria via conjugation.'},
+  {q:'In which year did Alexander Fleming discover penicillin?', opts:['1918','1928','1935','1945'], ans:1, exp:"Fleming discovered penicillin in 1928 after observing that <em>Penicillium</em> mold was lysing surrounding <em>S. aureus</em> colonies on a contaminated culture plate."},
+  {q:'What is quorum sensing?', opts:['A form of bacterial sexual reproduction','Chemical communication that coordinates group behaviour based on population density','A type of antibiotic resistance mechanism','A DNA damage response pathway'], ans:1, exp:'Quorum sensing is a population density-dependent chemical signalling system where bacteria release and detect autoinducer molecules to coordinate group behaviours including biofilm formation and virulence.'},
+  {q:'With which university was Jennifer Doudna affiliated when she developed CRISPR-Cas9?', opts:['Harvard University','MIT','University of California, Berkeley','Stanford University'], ans:2, exp:'Doudna is a professor at UC Berkeley where she leads a biochemistry laboratory, and a Howard Hughes Medical Institute Investigator.'},
+  {q:'What are persister cells?', opts:['Bacteria that have acquired resistance genes','Dormant bacteria that survive antibiotic treatment without genetic resistance','Bacteria that produce antibiotics','Immune cells persisting after infection'], ans:1, exp:"Persister cells are a small subpopulation of bacteria that enter a metabolically dormant state, rendering antibiotic mechanisms ineffective without any genetic change. When treatment stops, persisters can re-establish the infection."},
+];
+
+const glossaryTerms = [
+  {term:'AMR', def:'Antimicrobial Resistance — the ability of microorganisms to resist drugs that once killed or inhibited them.'},
+  {term:'AMP', def:'Antimicrobial Peptide — short, host-derived peptides with broad-spectrum antimicrobial activity.'},
+  {term:'Antibiogram', def:'Laboratory report summarising the susceptibility of a bacterial isolate to various antibiotics.'},
+  {term:'Antibiotic Stewardship', def:'Coordinated programmes optimising antibiotic prescribing to slow resistance development.'},
+  {term:'Base Editing', def:'CRISPR variant enabling direct chemical conversion of one DNA base to another without double-strand breaks.'},
+  {term:'Bacteriophage', def:'Viruses that infect bacteria. Used as vehicles to deliver CRISPR gene-editing machinery to bacterial targets.'},
+  {term:'Beta-Lactamase', def:'Enzyme produced by bacteria that cleaves the beta-lactam ring of penicillins and cephalosporins, inactivating them.'},
+  {term:'Biofilm', def:'Structured bacterial community embedded in self-produced extracellular matrix; up to 1,000× more resistant to antibiotics.'},
+  {term:'Carbapenemase', def:'Beta-lactamase enzyme that hydrolyses carbapenem antibiotics, producing high-level resistance to this last-resort class.'},
+  {term:'Cas9', def:'CRISPR-Associated Protein 9 — RNA-guided endonuclease that creates double-strand breaks at specified genomic locations.'},
+  {term:'Cas12a', def:'Alternative CRISPR nuclease (Cpf1) creating staggered DNA cuts; recognises T-rich PAM sequences.'},
+  {term:'Cas13', def:'RNA-targeting CRISPR enzyme degrading single-stranded RNA; used in diagnostics (SHERLOCK).'},
+  {term:'Cas Gene', def:'CRISPR-Associated gene encoding proteins involved in CRISPR immunity and genome editing.'},
+  {term:'Casgevy', def:'First FDA-approved CRISPR therapy (exa-cel); approved December 2023 for sickle cell disease.'},
+  {term:'Colistin', def:'Last-resort polymyxin antibiotic used against multidrug-resistant Gram-negative bacteria.'},
+  {term:'Conjugation', def:'Direct plasmid DNA transfer between bacteria through physical cell-to-cell contact.'},
+  {term:'crRNA', def:'CRISPR RNA — component containing sequence complementary to the target DNA.'},
+  {term:'CRE', def:'Carbapenem-Resistant Enterobacterales — highly drug-resistant Gram-negative bacteria.'},
+  {term:'CRISPR', def:'Clustered Regularly Interspaced Short Palindromic Repeats — bacterial adaptive immune system adapted into a gene editing tool.'},
+  {term:'CRISPRa', def:'CRISPR activation — uses modified dCas9 to increase transcription of target genes.'},
+  {term:'CRISPRi', def:'CRISPR interference — gene silencing using dCas9 to block transcription without DNA cleavage.'},
+  {term:'dCas9', def:'Catalytically inactive Cas9 that retains DNA binding but cannot cleave; used for gene regulation and imaging.'},
+  {term:'DETECTR', def:'CRISPR-Cas12 diagnostic platform for nucleic acid detection.'},
+  {term:'ESKAPE', def:'Six priority nosocomial pathogens: Enterococcus faecium, S. aureus, K. pneumoniae, Acinetobacter, Pseudomonas, Enterobacter.'},
+  {term:'Efflux Pump', def:'Membrane transporter that actively exports antibiotics from bacterial cells, conferring multi-drug resistance.'},
+  {term:'Gene Drive', def:'Genetic system biasing inheritance to spread specific genes through a population.'},
+  {term:'HDR', def:'Homology-Directed Repair — precise DNA repair using a donor template after Cas9 cleavage.'},
+  {term:'HGT', def:'Horizontal Gene Transfer — movement of genetic material between different bacteria via conjugation, transformation, or transduction.'},
+  {term:'Indel', def:'Insertion or deletion mutation generated by error-prone NHEJ repair after CRISPR cleavage.'},
+  {term:'Integron', def:'Genetic element capturing resistance gene cassettes via site-specific recombination.'},
+  {term:'MIC', def:'Minimum Inhibitory Concentration — lowest antibiotic concentration inhibiting visible bacterial growth.'},
+  {term:'MRSA', def:'Methicillin-Resistant Staphylococcus aureus — encodes PBP2a via mecA gene, resistant to all beta-lactams.'},
+  {term:'mecA', def:'Gene encoding PBP2a in MRSA — an alternate penicillin-binding protein with low affinity for beta-lactams.'},
+  {term:'mcr-1', def:'Plasmid-mediated colistin resistance gene; first identified in Chinese livestock (2015).'},
+  {term:'Metagenomics', def:'DNA sequencing of genetic material recovered directly from environmental or clinical samples.'},
+  {term:'Mobilome', def:'All mobile genetic elements in a genome: plasmids, transposons, integrons, phages.'},
+  {term:'Multidrug Resistance', def:'Resistance to at least one drug in three or more antibiotic classes.'},
+  {term:'NDM-1', def:'New Delhi metallo-beta-lactamase-1 — Class B carbapenemase encoded on transferable plasmids; pan-drug resistance.'},
+  {term:'NHEJ', def:'Non-Homologous End Joining — error-prone repair pathway producing indels after double-strand breaks.'},
+  {term:'Off-target effects', def:'Unintended Cas9 cleavage at non-target genomic sites with sequence similarity to the guide RNA.'},
+  {term:'One Health', def:'Integrated approach recognising interconnected health of humans, animals, and the environment.'},
+  {term:'PAM', def:"Protospacer Adjacent Motif — short DNA sequence (5'-NGG-3' for SpCas9) required for Cas9 binding."},
+  {term:'Pan-drug Resistance', def:'Resistance to all available classes of antimicrobial agents.'},
+  {term:'Pathogenomics', def:'Study of pathogen genomes to understand virulence, evolution, and resistance.'},
+  {term:'Persister Cells', def:'Metabolically dormant bacteria surviving antibiotic treatment without genetic resistance.'},
+  {term:'Phage Therapy', def:'Use of bacteriophages to treat bacterial infections, especially multidrug-resistant cases.'},
+  {term:'Plasmid', def:'Small circular DNA molecule replicating independently; major vehicle for horizontal transfer of resistance genes.'},
+  {term:'Prime Editing', def:'Advanced CRISPR technology for precise edits without double-strand breaks; introduced by Anzalone et al. (2019).'},
+  {term:'Protospacer', def:'Target sequence in invading DNA corresponding to a spacer in the CRISPR array.'},
+  {term:'Quorum Sensing', def:'Density-dependent chemical communication coordinating bacterial group behaviours.'},
+  {term:'Resistome', def:'All antimicrobial resistance genes present in a microbiome or environment.'},
+  {term:'SHERLOCK', def:'CRISPR-Cas13a diagnostic platform for sensitive nucleic acid detection.'},
+  {term:'Selective Pressure', def:'Environmental factor — such as antibiotic exposure — favouring survival of resistant organisms.'},
+  {term:'Spacer', def:'Short DNA sequence within CRISPR arrays derived from invading viral or plasmid genomes.'},
+  {term:'Synthetic Biology', def:'Engineering discipline designing and constructing new biological systems for therapeutic and industrial uses.'},
+  {term:'Transduction', def:'Transfer of bacterial DNA between cells mediated by bacteriophages.'},
+  {term:'Transformation', def:'Uptake of free extracellular DNA by competent bacteria.'},
+  {term:'Transposon', def:'Mobile DNA element that can move between genomic locations and spread resistance determinants.'},
+  {term:'VRE', def:'Vancomycin-Resistant Enterococci — resistant to vancomycin via acquired resistance genes.'},
+  {term:'Virulence Factor', def:"Molecule or structure enhancing a pathogen's ability to cause disease."},
+  {term:'Virulome', def:'Complete set of virulence genes in an organism.'},
+  {term:'XDR', def:'Extensively Drug-Resistant — resistance to nearly all but one or two available antibiotic classes.'},
+  {term:'sgRNA', def:'Single Guide RNA — synthetic fusion of crRNA and tracrRNA directing Cas9 to target DNA.'},
+  {term:'tracrRNA', def:"Trans-activating crRNA — structural RNA activating Cas9; discovered by Charpentier's lab."},
+  {term:'Zoonosis', def:'Infectious disease transmissible between animals and humans.'},
+];
+
+/* ==========================
+   STATE
+========================== */
+const state = {
+  bookmarks: JSON.parse(localStorage.getItem('bm') || '[]'),
+  quizScore: 0,
+  quizCurrent: 0,
+  quizAnswers: [],
+  currentPage: 'home',
+};
+
+/* ==========================
+   LANDING
+========================== */
+document.getElementById('enter-btn').addEventListener('click', () => {
+  const cover = document.getElementById('cover');
+  cover.classList.add('dismissed');
+  setTimeout(() => {
+    cover.style.display = 'none';
+    document.getElementById('app').classList.add('open');
+    initAll();
+  }, 900);
+});
+
+function initAll() {
+  buildMechanisms();
+  buildContext();
+  buildTimeline();
+  buildPapers();
+  buildVideos();
+  buildQuiz();
+  buildGlossary();
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+}
+
+/* ==========================
+   NAVIGATION
+========================== */
+function showPage(id) {
+  state.currentPage = id;
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+
+  document.querySelectorAll('nav.desktop-nav .nav-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('onclick') && b.getAttribute('onclick').includes("'" + id + "'"));
+  });
+  document.querySelectorAll('.mobile-menu .mob-nav-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-page') === id);
+  });
+
+  // DNA canvas: show on all pages except home
+  if (id === 'home') {
+    stopDNA();
+  } else {
+    startDNA();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ==========================
+   HAMBURGER MENU
+========================== */
+let menuOpen = false;
+
+function toggleMenu() {
+  menuOpen = !menuOpen;
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger-btn');
+  if (menuOpen) {
+    menu.classList.add('open');
+    btn.classList.add('is-open');
+    btn.setAttribute('aria-expanded', 'true');
+  } else {
+    menu.classList.remove('open');
+    btn.classList.remove('is-open');
+    btn.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function closeMenu() {
+  menuOpen = false;
+  const menu = document.getElementById('mobile-menu');
+  const btn = document.getElementById('hamburger-btn');
+  menu.classList.remove('open');
+  btn.classList.remove('is-open');
+  btn.setAttribute('aria-expanded', 'false');
+}
+
+document.addEventListener('click', e => {
+  if (!menuOpen) return;
+  const menu = document.getElementById('mobile-menu');
+  const hamburger = document.getElementById('hamburger-btn');
+  if (!menu.contains(e.target) && !hamburger.contains(e.target)) closeMenu();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) closeMenu(); });
+
+/* ==========================
+   AMR MECHANISMS
+========================== */
+function buildMechanisms() {
+  const el = document.getElementById('mechanism-list');
+  if (!el) return;
+  el.innerHTML = mechanisms.map((m, i) => `
+    <div class="mechanism-item" id="mech-${i}">
+      <button class="mechanism-trigger" onclick="toggleMech(${i})">
+        <span class="mech-num">${m.num}</span>
+        <span class="mech-name">${m.name}</span>
+        <span class="mech-sub">${m.sub}</span>
+        <span class="mech-tag ${m.tagClass}">${m.tag}</span>
+        <span class="mech-chevron">▼</span>
+      </button>
+      <div class="mechanism-body">
+        <div class="mechanism-inner">
+          <p class="mechanism-text">${m.simple}</p>
+          <div class="pullout">
+            <div class="pullout-label">Molecular detail</div>
+            <div class="pullout-text">${m.deep}</div>
+          </div>
+          <a href="${m.link}" target="_blank" class="mechanism-link">View source →</a>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleMech(i) {
+  document.getElementById('mech-' + i).classList.toggle('open');
+}
+
+function buildContext() {
+  const el = document.getElementById('amr-context');
+  if (!el) return;
+  el.innerHTML = contextCards.map(c => `
+    <div class="context-item">
+      <div class="context-item-label">${c.label}</div>
+      <div class="context-item-title">${c.title}</div>
+      <div class="context-item-text">${c.text}</div>
+    </div>
+  `).join('');
+}
+
+/* ==========================
+   TIMELINE
+========================== */
+function buildTimeline() {
+  const amrEl = document.getElementById('amr-timeline');
+  const crisprEl = document.getElementById('crispr-timeline');
+  if (!amrEl) return;
+  const render = (items, el) => {
+    el.innerHTML = items.map(item => `
+      <div class="timeline-entry">
+        <div class="tl-year-col"><div class="tl-year ${item.color}">${item.year}</div></div>
+        <div class="tl-content">
+          <div class="tl-title">${item.title}</div>
+          <div class="tl-text">${item.text}</div>
+        </div>
+      </div>
+    `).join('');
+  };
+  render(amrTimeline, amrEl);
+  render(crisprTimeline, crisprEl);
+}
+
+/* ==========================
+   PAPERS
+========================== */
+function buildPapers(filter = 'all') {
+  const tbody = document.getElementById('papers-body');
+  if (!tbody) return;
+  const list = filter === 'all' ? papers : papers.filter(p => p.cat === filter);
+  tbody.innerHTML = list.map((p, i) => `
+    <tr data-cat="${p.cat}">
+      <td>
+        <div class="paper-journal-tag">${p.journal} · ${p.year}</div>
+        <div class="paper-name">${p.title}</div>
+        <div class="paper-authors-list">${p.authors}</div>
+        <div class="paper-abstract">${p.summary}</div>
+      </td>
+      <td><div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted)">${p.journal}</div></td>
+      <td><div style="font-family:var(--mono);font-size:0.7rem;color:var(--text-muted)">${p.year}</div></td>
+      <td><span class="paper-cat">${p.cat}</span></td>
+      <td>
+        <div class="paper-links">
+          <a href="${p.doi}" target="_blank" class="paper-ext-link">DOI</a>
+          ${p.pubmed ? `<a href="${p.pubmed}" target="_blank" class="paper-ext-link">PubMed</a>` : ''}
+        </div>
+      </td>
+      <td><button class="bookmark-toggle ${state.bookmarks.includes(i)?'active':''}" onclick="toggleBm(${i},this)" title="Bookmark">★</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterPapers(f, btn) {
+  document.querySelectorAll('#paper-filter-row .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildPapers(f);
+}
+
+function toggleBm(i, btn) {
+  const idx = state.bookmarks.indexOf(i);
+  if (idx === -1) { state.bookmarks.push(i); btn.classList.add('active'); }
+  else { state.bookmarks.splice(idx, 1); btn.classList.remove('active'); }
+  localStorage.setItem('bm', JSON.stringify(state.bookmarks));
+}
+
+/* ==========================
+   VIDEOS
+========================== */
+function buildVideos(filter = 'all') {
+  const el = document.getElementById('videos-grid');
+  if (!el) return;
+  const list = filter === 'all' ? videos : videos.filter(v => v.cat === filter);
+  el.innerHTML = list.map(v => `
+    <div class="video-cell">
+      <div class="video-thumb" onclick="window.open('https://youtube.com/watch?v=${v.id}','_blank')">
+        <img src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt="${v.title}" loading="lazy" onerror="this.style.display='none'">
+        <div class="play-overlay"><div class="play-icon">▶</div></div>
+      </div>
+      <div class="video-info">
+        <div class="video-source">${v.channel}</div>
+        <div class="video-title">${v.title}</div>
+        <div class="video-description">${v.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterVideos(f, btn) {
+  document.querySelectorAll('#page-videos .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  buildVideos(f);
+}
+
+/* ==========================
+   QUIZ
+========================== */
+function buildQuiz() {
+  state.quizScore = 0;
+  state.quizCurrent = 0;
+  state.quizAnswers = [];
+  renderQ();
+}
+
+function resetQuiz() {
+  document.getElementById('certificate').classList.remove('show');
+  buildQuiz();
+}
+
+function renderQ() {
+  const area = document.getElementById('quiz-area');
+  if (!area) return;
+  if (state.quizCurrent >= quizQs.length) { showCertificate(); return; }
+
+  const q = quizQs[state.quizCurrent];
+  const pct = (state.quizCurrent / quizQs.length) * 100;
+  document.getElementById('quiz-bar').style.width = pct + '%';
+  document.getElementById('score-current').textContent = state.quizScore;
+
+  area.innerHTML = `
+    <div class="quiz-counter">Question ${state.quizCurrent + 1} of ${quizQs.length}</div>
+    <div class="question-text">${q.q}</div>
+    <div class="options" id="options">
+      ${q.opts.map((opt, i) => `
+        <button class="option" onclick="answerQ(${i})" id="opt-${i}">
+          <span class="option-letter">${String.fromCharCode(65+i)}.</span>
+          <span class="option-text">${opt}</span>
+        </button>
+      `).join('')}
+    </div>
+    <div class="quiz-feedback" id="feedback">
+      <div class="feedback-verdict" id="feedback-verdict"></div>
+      <div id="feedback-text"></div>
+    </div>
+    <button class="btn-next" id="btn-next" onclick="nextQ()">
+      ${state.quizCurrent < quizQs.length - 1 ? 'Continue →' : 'See results →'}
+    </button>
+  `;
+}
+
+function answerQ(idx) {
+  const q = quizQs[state.quizCurrent];
+  const correct = idx === q.ans;
+  state.quizAnswers[state.quizCurrent] = correct;
+  if (correct) state.quizScore++;
+
+  document.querySelectorAll('.option').forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.ans) btn.classList.add('correct');
+    else if (i === idx && !correct) btn.classList.add('wrong');
+  });
+
+  const fb = document.getElementById('feedback');
+  const verdict = document.getElementById('feedback-verdict');
+  const text = document.getElementById('feedback-text');
+  fb.classList.add('show', correct ? 'correct' : 'wrong');
+  verdict.className = 'feedback-verdict ' + (correct ? 'correct' : 'wrong');
+  verdict.textContent = correct ? 'Correct.' : 'Incorrect.';
+  text.innerHTML = q.exp;
+  document.getElementById('btn-next').classList.add('show');
+  document.getElementById('score-current').textContent = state.quizScore;
+}
+
+function nextQ() { state.quizCurrent++; renderQ(); }
+
+function showCertificate() {
+  document.getElementById('quiz-area').innerHTML = '';
+  document.getElementById('quiz-bar').style.width = '100%';
+  document.getElementById('score-current').textContent = state.quizScore;
+  document.getElementById('cert-score').textContent = state.quizScore;
+  document.getElementById('cert-date').textContent = new Date().toLocaleDateString('en-GB', { day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('certificate').classList.add('show');
+}
+
+function downloadCert() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 900; canvas.height = 620;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#07090f'; ctx.fillRect(0, 0, 900, 620);
+  ctx.strokeStyle = '#00d4aa'; ctx.lineWidth = 2; ctx.strokeRect(28, 28, 844, 564);
+  ctx.strokeStyle = 'rgba(0,212,170,0.2)'; ctx.lineWidth = 1; ctx.strokeRect(36, 36, 828, 548);
+  ctx.fillStyle = 'rgba(0,212,170,0.5)'; ctx.font = '11px "Courier New",monospace'; ctx.textAlign = 'center';
+  ctx.fillText('A SCIENCE EDUCATION RESOURCE — CRISPR & ANTIMICROBIAL RESISTANCE', 450, 72);
+  ctx.fillStyle = '#e8edf5'; ctx.font = 'italic 38px Georgia,serif';
+  ctx.fillText('Certificate of Completion', 450, 130);
+  ctx.fillStyle = '#5a7191'; ctx.font = '300 14px Georgia,serif';
+  ctx.fillText('awarded to', 450, 185);
+  ctx.fillStyle = '#e8edf5'; ctx.font = '600 28px Georgia,serif';
+  ctx.fillText('Distinguished Learner', 450, 228);
+  ctx.fillStyle = '#9aafc7'; ctx.font = '300 13px Georgia,serif';
+  ctx.fillText('for completing 25 questions on AMR mechanisms and CRISPR-Cas9 science', 450, 275);
+  ctx.fillStyle = '#00d4aa'; ctx.font = '600 72px Georgia,serif';
+  ctx.shadowColor = 'rgba(0,212,170,0.4)'; ctx.shadowBlur = 20;
+  ctx.fillText(state.quizScore + '/25', 450, 375);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#5a7191'; ctx.font = '11px "Courier New",monospace';
+  ctx.fillText(new Date().toLocaleDateString('en-GB', {day:'numeric', month:'long', year:'numeric'}).toUpperCase(), 450, 420);
+  ctx.strokeStyle = 'rgba(0,212,170,0.2)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(200, 470); ctx.lineTo(700, 470); ctx.stroke();
+  ctx.fillStyle = 'rgba(0,212,170,0.4)'; ctx.font = 'italic 11px Georgia,serif';
+  ctx.fillText('This certificate acknowledges engagement with peer-reviewed science on antimicrobial resistance and CRISPR gene editing.', 450, 500);
+  const link = document.createElement('a');
+  link.download = 'CRISPR-AMR-Certificate.png';
+  link.href = canvas.toDataURL();
+  link.click();
+}
+
+/* ==========================
+   GLOSSARY
+========================== */
+function buildGlossary() {
+  const el = document.getElementById('glossary-container');
+  if (!el) return;
+  const sorted = [...glossaryTerms].sort((a,b) => a.term.localeCompare(b.term));
+  const groups = {};
+  sorted.forEach(g => {
+    const letter = g.term[0].toUpperCase();
+    if (!groups[letter]) groups[letter] = [];
+    groups[letter].push(g);
+  });
+  let html = '';
+  for (const [letter, terms] of Object.entries(groups)) {
+    html += `<div class="alpha-group">
+      <div class="alpha-letter">${letter}</div>
+      <div class="glossary-grid">
+        ${terms.map(g => `
+          <div class="glossary-entry">
+            <div class="gloss-term">${g.term}</div>
+            <div class="gloss-def">${g.def}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ==========================
+   SEARCH
+========================== */
+const searchIndex = [
+  ...mechanisms.map(m => ({ title: m.name, type: 'AMR Mechanism', page: 'amr' })),
+  ...papers.map(p => ({ title: p.title, type: 'Research Paper', page: 'papers' })),
+  ...glossaryTerms.map(g => ({ title: g.term, type: 'Glossary', page: 'glossary' })),
+  { title: 'AMR Science', type: 'Module', page: 'amr' },
+  { title: 'Timeline', type: 'Module', page: 'timeline' },
+  { title: 'Research Papers', type: 'Module', page: 'papers' },
+  { title: 'Videos', type: 'Module', page: 'videos' },
+  { title: 'Quiz', type: 'Module', page: 'quiz' },
+  { title: 'Glossary', type: 'Module', page: 'glossary' },
+];
+
+function doSearch(val) {
+  const el = document.getElementById('search-results');
+  if (!val || val.length < 2) { el.classList.remove('open'); return; }
+  const q = val.toLowerCase();
+  const hits = searchIndex.filter(item => item.title.toLowerCase().includes(q)).slice(0, 6);
+  if (!hits.length) { el.classList.remove('open'); return; }
+  el.innerHTML = hits.map(h => `
+    <div class="search-item" onclick="showPage('${h.page}');document.getElementById('search-input').value='';document.getElementById('search-results').classList.remove('open')">
+      <div class="si-title">${h.title}</div>
+      <div class="si-type">${h.type}</div>
+    </div>
+  `).join('');
+  el.classList.add('open');
+}
+
+/* ==========================
+   COVER SLIDESHOW
+========================== */
+document.addEventListener("DOMContentLoaded", function () {
+  const slides = document.querySelectorAll(".cover-photo");
+  let index = 0;
+  function showSlide(i) {
+    slides.forEach(slide => slide.classList.remove("active"));
+    slides[i].classList.add("active");
+  }
+  if (slides.length > 0) {
+    showSlide(0);
+    setInterval(() => { index = (index + 1) % slides.length; showSlide(index); }, 4000);
+  }
+});
+</script>
+</body>
+</html>
